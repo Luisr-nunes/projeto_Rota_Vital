@@ -1,0 +1,5 @@
+grupo,n,bytes_por_elemento,execucoes_jvm
+FilaFEFO (min-heap),100000,6.00,3
+ListaFEFO (lista encadeada),100000,20.00,3
+FilaFEFO (min-heap),1000000,4.55,3
+ListaFEFO (lista encadeada),1000000,20.00,3

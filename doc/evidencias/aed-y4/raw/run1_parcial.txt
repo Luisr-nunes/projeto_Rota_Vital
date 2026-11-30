@@ -1,0 +1,63 @@
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem aleatoria);1000;1000;0.732210;0.865753;0.563834;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO crescente: pior caso da lista);1000;1000;0.876902;1.336205;0.848273;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO inversa: melhor caso da lista);1000;1000;0.026183;0.037891;0.016082;31
+TEMPO;ListaFEFO (lista encadeada);alocar n (esvaziar a lista);1000;1000;0.013447;0.020612;0.003425;31
+TEMPO;ListaFEFO (lista encadeada);primeira() n chamadas;1000;1000;0.003920;0.004637;0.001284;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem aleatoria);1000;1000;0.042679;0.064550;0.019793;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO crescente: melhor caso do heap);1000;1000;0.033706;0.088257;0.018642;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO inversa: pior caso do heap);1000;1000;0.129674;0.183331;0.079588;31
+TEMPO;FilaFEFO (min-heap);alocar n (esvaziar a fila);1000;1000;0.284316;0.447285;0.182408;31
+TEMPO;FilaFEFO (min-heap);peek() n chamadas;1000;1000;0.002203;0.004029;0.001431;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem aleatoria);2000;2000;3.130888;3.246630;3.117921;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO crescente: pior caso da lista);2000;2000;3.419140;3.590425;3.334154;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO inversa: melhor caso da lista);2000;2000;0.067228;0.085538;0.011878;31
+TEMPO;ListaFEFO (lista encadeada);alocar n (esvaziar a lista);2000;2000;0.029468;0.066924;0.007811;31
+TEMPO;ListaFEFO (lista encadeada);primeira() n chamadas;2000;2000;0.003944;0.005210;0.001209;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem aleatoria);2000;2000;0.091134;0.142678;0.049984;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO crescente: melhor caso do heap);2000;2000;0.072447;0.084223;0.026924;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO inversa: pior caso do heap);2000;2000;0.253807;0.307941;0.220230;31
+TEMPO;FilaFEFO (min-heap);alocar n (esvaziar a fila);2000;2000;0.496467;0.523112;0.454788;31
+TEMPO;FilaFEFO (min-heap);peek() n chamadas;2000;2000;0.004076;0.004599;0.000673;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem aleatoria);5000;5000;24.991895;28.486559;24.895535;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO crescente: pior caso da lista);5000;5000;21.274889;25.116975;20.875570;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO inversa: melhor caso da lista);5000;5000;0.118823;0.171545;0.053032;31
+TEMPO;ListaFEFO (lista encadeada);alocar n (esvaziar a lista);5000;5000;0.065181;0.149100;0.039308;31
+TEMPO;ListaFEFO (lista encadeada);primeira() n chamadas;5000;5000;0.003920;0.026345;0.003441;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem aleatoria);5000;5000;0.203865;0.297317;0.163863;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO crescente: melhor caso do heap);5000;5000;0.196373;0.303103;0.065751;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO inversa: pior caso do heap);5000;5000;0.797765;1.510338;0.618520;31
+TEMPO;FilaFEFO (min-heap);alocar n (esvaziar a fila);5000;5000;1.530913;1.780774;1.450406;31
+TEMPO;FilaFEFO (min-heap);peek() n chamadas;5000;5000;0.004985;0.006389;0.001420;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem aleatoria);10000;10000;123.754184;143.840478;117.808085;16
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO crescente: pior caso da lista);10000;10000;87.162651;97.622449;83.537505;22
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO inversa: melhor caso da lista);10000;10000;0.291085;0.360634;0.111508;31
+TEMPO;ListaFEFO (lista encadeada);alocar n (esvaziar a lista);10000;10000;0.302668;0.750284;0.078320;31
+TEMPO;ListaFEFO (lista encadeada);primeira() n chamadas;10000;10000;0.007221;0.009632;0.003330;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem aleatoria);10000;10000;0.421769;0.461676;0.358638;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO crescente: melhor caso do heap);10000;10000;0.276817;0.408119;0.235545;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO inversa: pior caso do heap);10000;10000;3.024312;3.334767;1.596619;31
+TEMPO;FilaFEFO (min-heap);alocar n (esvaziar a fila);10000;10000;3.476316;4.175577;3.272360;31
+TEMPO;FilaFEFO (min-heap);peek() n chamadas;10000;10000;0.006090;0.007767;0.002790;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem aleatoria);20000;20000;601.587842;735.939215;586.564042;3
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO crescente: pior caso da lista);20000;20000;827.873077;867.303028;799.188189;3
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO inversa: melhor caso da lista);20000;20000;0.515196;0.714333;0.393301;31
+TEMPO;ListaFEFO (lista encadeada);alocar n (esvaziar a lista);20000;20000;0.786414;1.241038;0.157831;31
+TEMPO;ListaFEFO (lista encadeada);primeira() n chamadas;20000;20000;0.009976;0.012997;0.007375;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem aleatoria);20000;20000;1.173305;1.280927;0.773935;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO crescente: melhor caso do heap);20000;20000;0.914741;1.250826;0.558204;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO inversa: pior caso do heap);20000;20000;4.734613;7.922116;4.237207;31
+TEMPO;FilaFEFO (min-heap);alocar n (esvaziar a fila);20000;20000;9.290937;12.492062;7.942250;31
+TEMPO;FilaFEFO (min-heap);peek() n chamadas;20000;20000;0.008830;0.009358;0.005599;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem aleatoria);50000;50000;10106.991391;11822.814963;8941.540198;3
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO crescente: pior caso da lista);50000;50000;7812.516067;8937.509073;7570.206423;3
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO inversa: melhor caso da lista);50000;50000;1.124539;1.699973;1.036655;31
+TEMPO;ListaFEFO (lista encadeada);alocar n (esvaziar a lista);50000;50000;2.475411;4.719555;1.179592;31
+TEMPO;ListaFEFO (lista encadeada);primeira() n chamadas;50000;50000;0.018965;0.022493;0.016776;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem aleatoria);50000;50000;2.073906;2.229344;1.937946;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO crescente: melhor caso do heap);50000;50000;1.860845;2.923652;1.619675;31
+TEMPO;FilaFEFO (min-heap);inserir n (ordem FEFO inversa: pior caso do heap);50000;50000;14.283492;14.810689;13.965928;31
+TEMPO;FilaFEFO (min-heap);alocar n (esvaziar a fila);50000;50000;30.491109;31.220781;29.792325;31
+TEMPO;FilaFEFO (min-heap);peek() n chamadas;50000;50000;0.018275;0.038309;0.014858;31
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem aleatoria);100000;100000;79693.098734;83168.056040;79302.282342;3
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO crescente: pior caso da lista);100000;100000;41724.983157;42729.194773;41712.845249;3
+TEMPO;ListaFEFO (lista encadeada);inserir n (ordem FEFO inversa: melhor caso da lista);100000;100000;3.377776;3.796147;3.189342;31
