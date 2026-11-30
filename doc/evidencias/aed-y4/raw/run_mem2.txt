@@ -1,0 +1,7 @@
+MEM;ListaFEFO (lista encadeada);10000;-548.62
+MEM;FilaFEFO (min-heap);10000;5.69
+MEM;ListaFEFO (lista encadeada);100000;20.00
+MEM;FilaFEFO (min-heap);100000;6.00
+MEM;ListaFEFO (lista encadeada);1000000;20.00
+MEM;FilaFEFO (min-heap);1000000;4.55
+SINK;3330000
