@@ -257,6 +257,12 @@ cada contexto
 
 Fora dos contextos ficam só o bootstrap (`HemoredeApplication`, `config/DataInitializer`), o tratamento de erros (`exception`, com o `GlobalExceptionHandler`), a segurança HTTP (`seguranca`) e as estruturas da disciplina de AED (`algoritmos`, `estruturas`).
 
+### Agregado Estoque: a raiz é o único ponto de alteração
+
+O `Estoque` é a raiz e protege as invariantes da [Seção B](docs/arquitetura/secao-b-agregado-estoque.md): I1 bolsa vencida nunca é reservada, I2 só bolsa compatível ABO/Rh, I3 FEFO, I4 tudo ou nada e I5 só bolsa `DISPONIVEL` é reservada. Toda mudança numa bolsa passa por um método da raiz: `registrar`, `reservar`, `despachar`, `confirmarEntrega`, `expurgarVencidas` e `corrigirTipoDoDoador`. Os métodos que mudam a `Bolsa` não são públicos, então nenhum caso de uso consegue alterá-la por fora; quem garante isso é o compilador. Os objetos de valor `Validade`, `Quantidade` e `PedidoDeReserva` são `record` imutáveis e validam os dados no construtor; a `BolsaColetada` também é imutável, e as datas dela são conferidas pelo `Estoque.registrar` (RN-03).
+
+Ciclo de TDD visível no histórico (vermelho → verde → refatoração): os commits `test(estoque): a raiz Estoque despacha, confirma a entrega e corrige o tipo (vermelho)`, `feat(estoque): ... (verde)` e `refactor(estoque): só a raiz Estoque altera uma Bolsa`.
+
 ### Como a regra de dependência é garantida
 
 [`ArquiteturaContextosTest`](rotavital/src/test/java/com/hemorede/arquitetura/ArquiteturaContextosTest.java) lê os imports de todos os contextos a cada `mvn test` (e, portanto, a cada push na esteira). Ele falha quando:
