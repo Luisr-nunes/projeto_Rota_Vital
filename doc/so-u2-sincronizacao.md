@@ -68,7 +68,7 @@ org.opentest4j.AssertionFailedError: Total global de leituras não pode sofrer p
 
 ## 3. Arquitetura do Agregador Sincronizado (`AgregadorTelemetria`)
 
-Implementado em `rotavital/src/main/java/com/hemorede/service/AgregadorTelemetria.java` (commit `e3b6961`) e integrado ao `TelemetriaService`.
+Implementado em `rotavital/src/main/java/com/hemorede/telemetria/negocio/aplicacao/AgregadorTelemetria.java` (commit `e3b6961`) e integrado ao `TelemetriaService`.
 
 ### 3.1 Estruturas concorrentes adotadas
 
@@ -181,7 +181,7 @@ cd rotavital
 
 ## 6. Resultados finais: carga concorrente nos 3 cenários (J4 · PI2-192)
 
-**Responsável:** Lucas · **Data:** 27/11/2026 · **Teste:** `rotavital/src/test/java/com/hemorede/service/CargaConcorrenteTelemetriaTest.java`
+**Responsável:** Lucas · **Data:** 27/11/2026 · **Teste:** `rotavital/src/test/java/com/hemorede/telemetria/negocio/aplicacao/CargaConcorrenteTelemetriaTest.java`
 
 O benchmark da seção 4 mede só o agregador. Aqui o teste usa o **caminho completo da ingestão**, o mesmo da aplicação: `TelemetriaIngestaoService` → fila `LinkedBlockingQueue` de 1.000 posições → 2 consumidores (`ConsumidorTelemetria`) → `AgregadorTelemetria` e `MetricasTelemetria`. Cada veículo é uma thread produtora, com o número de veículos dos cenários de [`so-u2-arquitetura-cenarios.md`](so-u2-arquitetura-cenarios.md) (`hemorede.simulador.cenarios`).
 

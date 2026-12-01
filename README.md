@@ -29,6 +29,7 @@
   <a href="#solução">Solução</a> •
   <a href="#tecnologias-utilizadas">Tecnologias</a> •
   <a href="#como-rodar-localmente">Como rodar localmente</a> •
+  <a href="#arquitetura--ddd-em-código-trabalho-u2--parte-3">Arquitetura (DDD)</a> •
   <a href="#entregas">Entregas</a> •
   <a href="#integrantes">Integrantes</a>
 </p>
@@ -216,6 +217,82 @@ As telas de acesso e da jornada do hemocentro ficam em `rotavital/src/main/resou
 - **Segredos fora do código:** a senha vem do `.env` (ignorado pelo Git) e o `.env.example` mostra quais variáveis existem. Em produção elas ficam nas variáveis de ambiente do Render.
 - **Dois perfis de banco:** rodando localmente sem Docker a aplicação usa H2 em memória; no Docker e em produção usa o perfil `prod`, com PostgreSQL.
 - **Dados de demonstração fictícios:** a carga sintética não contém informações pessoais reais.
+
+---
+
+## Arquitetura — DDD em código (Trabalho U2 · Parte 3)
+
+O código segue o planejamento da Parte 2 ([`docs/arquitetura/`](docs/arquitetura/)): um pacote por **bounded context** ([Seção A.2](docs/arquitetura/secao-a-ddd.md)) e, dentro de cada um, as **três camadas** ([Seção C](docs/arquitetura/secao-c-tres-camadas.md)). Continua um monolito modular, com um deploy só ([ADR 0003](docs/arquitetura/adr/0003-decomposicao-modular-parte2.md)).
+
+### Contextos e camadas
+
+```
+com.hemorede
+├── compartilhado/dominio   kernel compartilhado: TipoSanguineo, HemoComponente, TipoRefrigeracao
+├── captacao                doadores e doações
+├── estoque  (core)         bolsas, validade, compatibilidade e reserva FEFO  ← agregado Estoque
+├── requisicao              pedidos dos hospitais, aprovação e entrega
+├── expedicao (core)        rotas, veículos, motoristas e rastreamento
+├── telemetria              leituras de temperatura dos veículos (fila em memória)
+├── indicadores             painéis de gestão, estatística e previsão (só leitura)
+└── identidade              login, perfis e JWT (subdomínio genérico)
+
+cada contexto
+├── apresentacao            controllers REST e DTOs só de HTTP
+├── negocio
+│   ├── aplicacao           casos de uso (orquestram, abrem a transação) e seus comandos/resultados
+│   └── dominio             entidades, objetos de valor, regras e interfaces dos repositórios
+└── dados                   implementação dos repositórios (JPA) e adaptadores (simulador)
+```
+
+| Contexto | Onde está o modelo | Fala com os outros por |
+|---|---|---|
+| **Estoque** (core) | Agregado [`Estoque`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/Estoque.java) (raiz), [`Bolsa`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/Bolsa.java), objetos de valor [`Validade`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/Validade.java), [`Quantidade`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/Quantidade.java), [`PedidoDeReserva`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/PedidoDeReserva.java) e [`BolsaColetada`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/BolsaColetada.java). Java puro; a JPA fica em `estoque/dados` ([ADR 0004](docs/arquitetura/adr/0004-anotacoes-jpa-camada-dados.md)). | Casos de uso públicos em `estoque/negocio/aplicacao`: `ReservaEstoque`, `MovimentacaoBolsas`, `RegistrarBolsa`, `BolsasDoDoador` e o resumo `BolsaResumo` |
+| Requisição | `Requisicao`, `ItemRequisicao`, `Hospital`, `RegraTransicaoRequisicao` | Reserva e movimenta bolsas só pelo Estoque público; guarda apenas os **ids** das bolsas |
+| Expedição (core) | `Rota`, `Veiculo`, `Motorista`, `GrafoRotas` (Dijkstra), `RegraRefrigeracao` | Despacha as bolsas por `MovimentacaoBolsas` |
+| Captação | `Doador`, `RegraElegibilidadeDoador` | Entrega a bolsa coletada por `RegistrarBolsa`; consulta e corrige por `BolsasDoDoador` |
+| Telemetria | Fila e agregador em `negocio/aplicacao`; simulador em `dados` (anticorrupção) | — |
+| Indicadores | `Estatistica`, `RegistroHistoricoRequisicao` | Lê os outros contextos (conformista, A.4) |
+| Identidade | `Usuario`, `Perfil` | — |
+
+Fora dos contextos ficam só o bootstrap (`HemoredeApplication`, `config/DataInitializer`), o tratamento de erros (`exception`, com o `GlobalExceptionHandler`), a segurança HTTP (`seguranca`) e as estruturas da disciplina de AED (`algoritmos`, `estruturas`).
+
+### Como a regra de dependência é garantida
+
+[`ArquiteturaContextosTest`](rotavital/src/test/java/com/hemorede/arquitetura/ArquiteturaContextosTest.java) lê os imports de todos os contextos a cada `mvn test` (e, portanto, a cada push na esteira). Ele falha quando:
+
+- o domínio importa Spring, ou outra camada do próprio contexto (no Estoque, também JPA);
+- a dependência sobe de camada (aplicação → apresentação, apresentação → dados);
+- alguém fora do Estoque usa o domínio ou as tabelas do Estoque, em vez dos casos de uso públicos;
+- aparece uma dependência nova entre contextos que não passa por `negocio.aplicacao`.
+
+Também rodam [`ArquiteturaEstoqueTest`](rotavital/src/test/java/com/hemorede/estoque/ArquiteturaEstoqueTest.java) (camadas do Estoque) e [`ControllerSemRepositorioTest`](rotavital/src/test/java/com/hemorede/arquitetura/ControllerSemRepositorioTest.java) (nenhum controller recebe repositório).
+
+### Diferenças em relação ao plano da Parte 2 (C.3)
+
+| Plano | No código | Por quê |
+|---|---|---|
+| Entidades sem `@Entity` em todos os contextos | Só o **Estoque** separou domínio e JPA. Captação, Requisição, Expedição e Identidade ainda têm as anotações JPA nas entidades do domínio (sem Spring). | A C.3 previa migrar o Estoque primeiro; os demais seguem o [ADR 0002](docs/arquitetura/adr/0002-mapeamento-jpa-nas-entidades.md) até serem migrados. O teste impede que o Estoque volte atrás. |
+| Nenhuma dependência direta entre contextos | O Estoque está isolado. Continuam diretas: Expedição ↔ Requisição (`Rota` e `Requisicao` ligadas por JPA), Telemetria → veículos da Expedição, Identidade → Doador/Hospital, e Indicadores lendo Requisição e Estoque. | Desfazer o vínculo JPA entre Rota e Requisição pede o evento `RequisicaoAprovada` (A.4) e mudança de esquema. A lista está no teste, com o motivo de cada item, e qualquer dependência nova quebra o build. |
+| `Hospital` sem contexto próprio | `Hospital` fica na Requisição (hospital solicitante); o Estoque guarda só o `hospital_id`. | Cada contexto guarda só o que precisa (A.2). |
+| `BolsaColetada` na Captação | Fica no domínio do Estoque; a Captação manda dados simples para `RegistrarBolsa`. | A invariante de entrada (RN-03) é do agregado Estoque. |
+| Identidade não aparecia na árvore | Virou o pacote `identidade`, com as mesmas camadas. | Subdomínio genérico (A.1); antes estava espalhado nos pacotes técnicos. |
+| Pacote `aed` | Mantidos `algoritmos` e `estruturas`. | Os relatórios de AED já citam esses caminhos. |
+| DTOs na apresentação | DTOs que são entrada ou saída de um caso de uso ficam em `negocio/aplicacao`; os só de HTTP ficam na apresentação. | Assim a aplicação não depende da apresentação (C.2). |
+
+O esquema do banco não mudou: a requisição continua usando a tabela `item_requisicao_bolsa`, e as colunas `doador_id` e `hospital_id` são as mesmas, agora lidas como número.
+
+### Como rodar os testes
+
+```bash
+cd rotavital
+mvn test     # unitários do domínio, arquitetura, integração com H2 e BDD (Cucumber)
+mvn verify   # + testes *IT com PostgreSQL real (Testcontainers; precisa de Docker)
+```
+
+- Domínio sem Spring nem banco: `src/test/java/com/hemorede/estoque/negocio/dominio` (`EstoqueTest`, `BolsaTest`, `MatrizCompatibilidadeTest`, `RegraFEFOTest`, `RegraValidadeBolsaTest`).
+- Cenário Gherkin direto no agregado: [`features-dominio/reservar_estoque.feature`](rotavital/src/test/resources/features-dominio/reservar_estoque.feature), executado por `EstoqueDominioBddTest`.
+- Cenários de aceitação pela API: `src/test/resources/features`, executados por `AceitacaoBddTest`.
 
 ---
 

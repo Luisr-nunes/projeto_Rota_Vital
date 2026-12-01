@@ -264,8 +264,8 @@ java --class-path "target/classes:/tmp/vt-out" \
 
 Entrega obrigatória (Java 17, faz parte do `mvn package`/CI normal):
 `rotavital/src/main/java/com/hemorede/relatorio/`,
-`rotavital/src/main/java/com/hemorede/controller/RelatorioHistoricoController.java`,
-`rotavital/src/main/java/com/hemorede/dto/RelatorioHistoricoResponse.java`,
+`rotavital/src/main/java/com/hemorede/indicadores/apresentacao/RelatorioHistoricoController.java`,
+`rotavital/src/main/java/com/hemorede/indicadores/negocio/aplicacao/RelatorioHistoricoResponse.java`,
 testes em `rotavital/src/test/java/com/hemorede/relatorio/RelatorioHistoricoServiceTest.java`,
 scripts de benchmark em `rotavital/scripts/`.
 
