@@ -16,6 +16,8 @@ import java.time.LocalDate;
  */
 public final class Bolsa {
 
+    // As mudanças de status e de tipo não são públicas: só a raiz Estoque (mesmo pacote) as chama.
+
     private final Long id;
     private final HemoComponente hemoComponente;
     private TipoSanguineo tipoSanguineo;
@@ -48,13 +50,13 @@ public final class Bolsa {
     }
 
     /** I5: só bolsa DISPONIVEL pode ser reservada. */
-    public void reservar() {
+    void reservar() {
         exigirDisponivel("reservada");
         status = StatusBolsa.RESERVADA;
     }
 
     /** Saída para transporte: só bolsa RESERVADA entra em trânsito. */
-    public void despachar() {
+    void despachar() {
         if (status != StatusBolsa.RESERVADA) {
             throw new IllegalStateException("Bolsa " + id + " está " + status + " e não pode ser despachada");
         }
@@ -67,7 +69,7 @@ public final class Bolsa {
     }
 
     /** Entrega confirmada: a bolsa reservada ou em trânsito passa a UTILIZADA. */
-    public void utilizar() {
+    void utilizar() {
         if (!podeSerEntregue()) {
             throw new IllegalStateException("Bolsa " + id + " está " + status + " e não pode ser entregue");
         }
@@ -75,13 +77,13 @@ public final class Bolsa {
     }
 
     /** Descarte (por exemplo, por vencimento): só bolsa DISPONIVEL é descartada pelo estoque. */
-    public void descartar() {
+    void descartar() {
         exigirDisponivel("descartada");
         status = StatusBolsa.DESCARTADA;
     }
 
     /** Correção do tipo sanguíneo confirmado na coleta; só enquanto a bolsa está DISPONIVEL. */
-    public void corrigirTipo(TipoSanguineo novoTipo) {
+    void corrigirTipo(TipoSanguineo novoTipo) {
         if (novoTipo == null) {
             throw new IllegalArgumentException("O tipo sanguíneo corrigido é obrigatório");
         }

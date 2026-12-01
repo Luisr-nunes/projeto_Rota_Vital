@@ -5,6 +5,8 @@ import com.hemorede.requisicao.negocio.dominio.Prioridade;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Estoque;
+import com.hemorede.estoque.negocio.dominio.PedidoDeReserva;
 import com.hemorede.requisicao.negocio.dominio.Requisicao;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -58,7 +60,9 @@ class EstruturasU1Test {
             assertEquals(30L, l.ultima().getId());
 
             assertEquals(HemoComponente.PLASMA, l.buscar(30).getHemoComponente());
-            l.buscar(20).reservar(); // consulta devolve a instância guardada
+            // consulta devolve a instância guardada: reservar pela raiz do agregado muda a bolsa da lista
+            Estoque.dasBolsas(List.of(l.buscar(20)))
+                    .reservar(PedidoDeReserva.de(HemoComponente.HEMACIAS, TipoSanguineo.O_NEG, 1), LocalDate.of(2026, 9, 2));
             assertEquals(1, l.contarDisponiveis(TipoSanguineo.O_NEG, HemoComponente.HEMACIAS));
 
             Bolsa removida = l.remover(20); // meio
