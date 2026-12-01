@@ -3,6 +3,7 @@ package com.hemorede.estoque.negocio.dominio;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.exception.EstoqueCompativelInsuficienteException;
 import com.hemorede.exception.NenhumaBolsaCompativelException;
+import com.hemorede.exception.TransicaoStatusInvalidaException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -158,6 +159,54 @@ public final class Estoque {
                 .toList();
         descartadas.forEach(Bolsa::descartar);
         return descartadas;
+    }
+
+    /** Saída para a rota: das bolsas pedidas, as RESERVADA passam a EM_TRANSITO; as demais ficam como estão. */
+    public List<Bolsa> despachar(Collection<Long> idsDasBolsas) {
+        List<Bolsa> despachadas = doIds(idsDasBolsas).stream()
+                .filter(b -> b.getStatus() == StatusBolsa.RESERVADA)
+                .toList();
+        despachadas.forEach(Bolsa::despachar);
+        return despachadas;
+    }
+
+    /**
+     * Entrega confirmada: as bolsas pedidas passam a UTILIZADA. Tudo ou nada: se alguma não estiver
+     * RESERVADA ou EM_TRANSITO, nenhuma muda.
+     */
+    public List<Bolsa> confirmarEntrega(Collection<Long> idsDasBolsas) {
+        List<Bolsa> entregues = doIds(idsDasBolsas);
+        for (Bolsa bolsa : entregues) {
+            if (!bolsa.podeSerEntregue()) {
+                throw new TransicaoStatusInvalidaException("Bolsa " + bolsa.getId() + " está "
+                        + bolsa.getStatus() + " e não pode ser entregue");
+            }
+        }
+        entregues.forEach(Bolsa::utilizar);
+        return entregues;
+    }
+
+    /**
+     * Correção do tipo sanguíneo confirmada pelo hemocentro: as bolsas DISPONIVEL do doador passam ao
+     * novo tipo; UTILIZADA e DESCARTADA ficam como estão (histórico). Recusa sem mudar nada se o doador
+     * tiver bolsa RESERVADA ou EM_TRANSITO, para não alterar uma alocação ou entrega em andamento.
+     */
+    public List<Bolsa> corrigirTipoDoDoador(Long doadorId, TipoSanguineo novoTipo) {
+        List<Bolsa> doDoador = bolsas.stream().filter(b -> doadorId != null && doadorId.equals(b.getDoadorId())).toList();
+        boolean emUso = doDoador.stream().anyMatch(b ->
+                b.getStatus() == StatusBolsa.RESERVADA || b.getStatus() == StatusBolsa.EM_TRANSITO);
+        if (emUso) {
+            throw new TransicaoStatusInvalidaException("O doador " + doadorId
+                    + " tem bolsa reservada ou em trânsito; conclua ou cancele a requisição antes de corrigir o tipo.");
+        }
+        List<Bolsa> corrigidas = doDoador.stream().filter(Bolsa::estaDisponivel).toList();
+        corrigidas.forEach(b -> b.corrigirTipo(novoTipo));
+        return corrigidas;
+    }
+
+    private List<Bolsa> doIds(Collection<Long> ids) {
+        Set<Long> procurados = ids == null ? Set.of() : Set.copyOf(ids);
+        return bolsas.stream().filter(b -> b.getId() != null && procurados.contains(b.getId())).toList();
     }
 
     private static Bolsa proximaPorFefo(IndiceEstoque indice, List<TipoSanguineo> tiposCompativeis,

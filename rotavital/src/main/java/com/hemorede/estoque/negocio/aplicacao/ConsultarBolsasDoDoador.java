@@ -3,8 +3,7 @@ package com.hemorede.estoque.negocio.aplicacao;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
-import com.hemorede.estoque.negocio.dominio.StatusBolsa;
-import com.hemorede.exception.TransicaoStatusInvalidaException;
+import com.hemorede.estoque.negocio.dominio.Estoque;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,15 +35,9 @@ public class ConsultarBolsasDoDoador implements BolsasDoDoador {
     @Override
     @Transactional
     public void corrigirTipo(Long doadorId, TipoSanguineo novoTipo) {
-        List<Bolsa> bolsas = bolsaRepository.findByDoadorIdOrderByDataColetaDesc(doadorId);
-        boolean emUso = bolsas.stream().anyMatch(b ->
-                b.getStatus() == StatusBolsa.RESERVADA || b.getStatus() == StatusBolsa.EM_TRANSITO);
-        if (emUso) {
-            throw new TransicaoStatusInvalidaException("O doador " + doadorId
-                    + " tem bolsa reservada ou em trânsito; conclua ou cancele a requisição antes de corrigir o tipo.");
-        }
-        List<Bolsa> disponiveis = bolsas.stream().filter(Bolsa::estaDisponivel).toList();
-        disponiveis.forEach(b -> b.corrigirTipo(novoTipo));
-        bolsaRepository.saveAll(disponiveis);
+        // A regra (recusar com bolsa em uso, corrigir só as disponíveis) fica na raiz do agregado.
+        List<Bolsa> corrigidas = Estoque.dasBolsas(bolsaRepository.findByDoadorIdOrderByDataColetaDesc(doadorId))
+                .corrigirTipoDoDoador(doadorId, novoTipo);
+        bolsaRepository.saveAll(corrigidas);
     }
 }

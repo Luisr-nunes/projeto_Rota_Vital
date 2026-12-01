@@ -235,8 +235,8 @@ class RegrasAplicadasNosServicosTest {
         @DisplayName("Hemocentro corrige o tipo: bolsas disponíveis acompanham, histórico fica como está")
         void corrigirTipoSanguineo() {
             Doador d = doador(Sexo.MASCULINO, null);
-            Bolsa disponivel = Bolsa.builder().id(10L).tipoSanguineo(TipoSanguineo.O_POS).status(StatusBolsa.DISPONIVEL).build();
-            Bolsa usada = Bolsa.builder().id(11L).tipoSanguineo(TipoSanguineo.O_POS).status(StatusBolsa.UTILIZADA).build();
+            Bolsa disponivel = Bolsa.builder().id(10L).doadorId(1L).tipoSanguineo(TipoSanguineo.O_POS).status(StatusBolsa.DISPONIVEL).build();
+            Bolsa usada = Bolsa.builder().id(11L).doadorId(1L).tipoSanguineo(TipoSanguineo.O_POS).status(StatusBolsa.UTILIZADA).build();
             DoadorRepository doadores = mock(DoadorRepository.class);
             BolsaRepository bolsas = mock(BolsaRepository.class);
             when(doadores.findById(1L)).thenReturn(Optional.of(d));
@@ -258,7 +258,7 @@ class RegrasAplicadasNosServicosTest {
             BolsaRepository bolsas = mock(BolsaRepository.class);
             when(doadores.findById(1L)).thenReturn(Optional.of(d));
             when(bolsas.findByDoadorIdOrderByDataColetaDesc(1L)).thenReturn(List.of(
-                    Bolsa.builder().id(12L).tipoSanguineo(TipoSanguineo.O_POS).status(StatusBolsa.EM_TRANSITO).build()));
+                    Bolsa.builder().id(12L).doadorId(1L).tipoSanguineo(TipoSanguineo.O_POS).status(StatusBolsa.EM_TRANSITO).build()));
 
             assertThrows(TransicaoStatusInvalidaException.class,
                     () -> new DoacaoService(doadores, new ConsultarBolsasDoDoador(bolsas), new RegistrarBolsa(bolsas)).corrigirTipoSanguineo(1L, TipoSanguineo.A_NEG));

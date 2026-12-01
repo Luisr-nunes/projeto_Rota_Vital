@@ -2,15 +2,14 @@ package com.hemorede.estoque.negocio.aplicacao;
 
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
-import com.hemorede.estoque.negocio.dominio.StatusBolsa;
-import com.hemorede.exception.TransicaoStatusInvalidaException;
+import com.hemorede.estoque.negocio.dominio.Estoque;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
 
-/** Implementa {@link MovimentacaoBolsas}: carrega as bolsas, aplica a regra da {@link Bolsa} e grava. */
+/** Implementa {@link MovimentacaoBolsas}: carrega as bolsas, pede a mudança à raiz {@link Estoque} e grava. */
 @Service
 public class MovimentarBolsas implements MovimentacaoBolsas {
 
@@ -29,24 +28,15 @@ public class MovimentarBolsas implements MovimentacaoBolsas {
     @Override
     @Transactional
     public void despachar(Collection<Long> ids) {
-        List<Bolsa> reservadas = bolsaRepository.findAllById(ids).stream()
-                .filter(b -> b.getStatus() == StatusBolsa.RESERVADA)
-                .toList();
-        reservadas.forEach(Bolsa::despachar);
-        bolsaRepository.saveAll(reservadas);
+        // A regra fica na raiz do agregado; aqui só se carrega e grava.
+        List<Bolsa> despachadas = Estoque.dasBolsas(bolsaRepository.findAllById(ids)).despachar(ids);
+        bolsaRepository.saveAll(despachadas);
     }
 
     @Override
     @Transactional
     public void confirmarUso(Collection<Long> ids) {
-        List<Bolsa> bolsas = bolsaRepository.findAllById(ids);
-        for (Bolsa bolsa : bolsas) {
-            if (!bolsa.podeSerEntregue()) {
-                throw new TransicaoStatusInvalidaException("Bolsa " + bolsa.getId() + " está "
-                        + bolsa.getStatus() + " e não pode ser entregue");
-            }
-        }
-        bolsas.forEach(Bolsa::utilizar);
-        bolsaRepository.saveAll(bolsas);
+        List<Bolsa> entregues = Estoque.dasBolsas(bolsaRepository.findAllById(ids)).confirmarEntrega(ids);
+        bolsaRepository.saveAll(entregues);
     }
 }
