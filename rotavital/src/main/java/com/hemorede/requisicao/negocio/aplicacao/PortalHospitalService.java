@@ -2,9 +2,9 @@ package com.hemorede.requisicao.negocio.aplicacao;
 
 import com.hemorede.requisicao.negocio.dominio.Hospital;
 import com.hemorede.requisicao.negocio.dominio.Requisicao;
-import com.hemorede.requisicao.apresentacao.HospitalRequisicaoRequest;
-import com.hemorede.expedicao.apresentacao.RastreamentoResponse;
-import com.hemorede.requisicao.apresentacao.RequisicaoRequest;
+import com.hemorede.requisicao.negocio.aplicacao.HospitalRequisicaoRequest;
+import com.hemorede.expedicao.negocio.aplicacao.RastreamentoResponse;
+import com.hemorede.requisicao.negocio.aplicacao.RequisicaoRequest;
 import com.hemorede.exception.AcessoNegadoRecursoException;
 import com.hemorede.requisicao.dados.HospitalRepository;
 import com.hemorede.requisicao.dados.RequisicaoRepository;

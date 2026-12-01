@@ -1,4 +1,4 @@
-package com.hemorede.captacao.apresentacao;
+package com.hemorede.captacao.negocio.aplicacao;
 
 import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.captacao.negocio.dominio.Sexo;

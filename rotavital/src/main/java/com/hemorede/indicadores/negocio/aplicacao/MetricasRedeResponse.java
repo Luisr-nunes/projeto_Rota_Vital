@@ -1,4 +1,4 @@
-package com.hemorede.indicadores.apresentacao;
+package com.hemorede.indicadores.negocio.aplicacao;
 
 import com.hemorede.telemetria.negocio.aplicacao.MetricasTelemetria;
 

@@ -1,7 +1,7 @@
 package com.hemorede.indicadores.apresentacao;
 
-import com.hemorede.indicadores.apresentacao.RelatorioHistoricoResponse;
-import com.hemorede.indicadores.dados.GeradorHistoricoRequisicoes;
+import com.hemorede.indicadores.negocio.aplicacao.RelatorioHistoricoResponse;
+import com.hemorede.indicadores.negocio.aplicacao.GeradorHistoricoRequisicoes;
 import com.hemorede.indicadores.negocio.dominio.RegistroHistoricoRequisicao;
 import com.hemorede.indicadores.negocio.aplicacao.RelatorioHistoricoService;
 import org.springframework.web.bind.annotation.GetMapping;

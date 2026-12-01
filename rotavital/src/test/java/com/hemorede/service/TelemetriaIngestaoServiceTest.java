@@ -1,6 +1,6 @@
 package com.hemorede.service;
 
-import com.hemorede.telemetria.apresentacao.TelemetriaLeituraDTO;
+import com.hemorede.telemetria.negocio.aplicacao.TelemetriaLeituraDTO;
 import com.hemorede.exception.FilaTelemetriaCheiaException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

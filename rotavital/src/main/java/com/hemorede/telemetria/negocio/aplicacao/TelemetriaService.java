@@ -2,7 +2,7 @@ package com.hemorede.telemetria.negocio.aplicacao;
 
 import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
 import com.hemorede.expedicao.negocio.dominio.Veiculo;
-import com.hemorede.telemetria.apresentacao.LeituraTemperaturaResponse;
+import com.hemorede.telemetria.negocio.aplicacao.LeituraTemperaturaResponse;
 import com.hemorede.expedicao.dados.VeiculoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

@@ -2,7 +2,7 @@ package com.hemorede.identidade.apresentacao;
 
 import com.hemorede.captacao.apresentacao.CadastroDoadorRequest;
 import com.hemorede.identidade.apresentacao.LoginRequest;
-import com.hemorede.identidade.apresentacao.SessaoResponse;
+import com.hemorede.identidade.negocio.aplicacao.SessaoResponse;
 import com.hemorede.exception.CredenciaisInvalidasException;
 import com.hemorede.seguranca.LimiteTentativasLogin;
 import com.hemorede.identidade.negocio.aplicacao.AutenticacaoService;

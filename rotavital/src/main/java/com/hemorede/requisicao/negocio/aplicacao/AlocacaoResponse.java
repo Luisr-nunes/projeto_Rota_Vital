@@ -1,4 +1,4 @@
-package com.hemorede.requisicao.apresentacao;
+package com.hemorede.requisicao.negocio.aplicacao;
 
 import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;

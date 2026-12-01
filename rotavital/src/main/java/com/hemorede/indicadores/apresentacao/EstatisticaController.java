@@ -1,10 +1,10 @@
 package com.hemorede.indicadores.apresentacao;
 
-import com.hemorede.indicadores.apresentacao.EstatisticaDtos.Descritiva;
-import com.hemorede.indicadores.apresentacao.EstatisticaDtos.Matriz;
-import com.hemorede.indicadores.apresentacao.EstatisticaDtos.Par;
-import com.hemorede.indicadores.apresentacao.EstatisticaDtos.Previsao;
-import com.hemorede.indicadores.apresentacao.EstatisticaDtos.Variavel;
+import com.hemorede.indicadores.negocio.aplicacao.EstatisticaDtos.Descritiva;
+import com.hemorede.indicadores.negocio.aplicacao.EstatisticaDtos.Matriz;
+import com.hemorede.indicadores.negocio.aplicacao.EstatisticaDtos.Par;
+import com.hemorede.indicadores.negocio.aplicacao.EstatisticaDtos.Previsao;
+import com.hemorede.indicadores.negocio.aplicacao.EstatisticaDtos.Variavel;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;

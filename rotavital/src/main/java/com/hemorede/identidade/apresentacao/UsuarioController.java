@@ -1,7 +1,7 @@
 package com.hemorede.identidade.apresentacao;
 
-import com.hemorede.identidade.apresentacao.NovoUsuarioRequest;
-import com.hemorede.identidade.apresentacao.UsuarioResponse;
+import com.hemorede.identidade.negocio.aplicacao.NovoUsuarioRequest;
+import com.hemorede.identidade.negocio.aplicacao.UsuarioResponse;
 import com.hemorede.identidade.negocio.aplicacao.AutenticacaoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

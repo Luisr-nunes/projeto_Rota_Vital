@@ -1,4 +1,4 @@
-package com.hemorede.telemetria.apresentacao;
+package com.hemorede.telemetria.negocio.aplicacao;
 
 /**
  * Leitura de temperatura da cadeia fria — payload definido em

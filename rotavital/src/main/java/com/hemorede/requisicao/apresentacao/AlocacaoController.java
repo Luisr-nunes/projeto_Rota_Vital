@@ -1,6 +1,6 @@
 package com.hemorede.requisicao.apresentacao;
 
-import com.hemorede.requisicao.apresentacao.AlocacaoResponse;
+import com.hemorede.requisicao.negocio.aplicacao.AlocacaoResponse;
 import com.hemorede.requisicao.negocio.aplicacao.AlocacaoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;

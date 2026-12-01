@@ -1,6 +1,6 @@
 package com.hemorede.telemetria.apresentacao;
 
-import com.hemorede.telemetria.apresentacao.LeituraTemperaturaResponse;
+import com.hemorede.telemetria.negocio.aplicacao.LeituraTemperaturaResponse;
 import com.hemorede.telemetria.negocio.aplicacao.TelemetriaService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

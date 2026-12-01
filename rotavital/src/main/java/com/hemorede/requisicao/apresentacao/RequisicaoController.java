@@ -1,8 +1,8 @@
 package com.hemorede.requisicao.apresentacao;
 
 import com.hemorede.requisicao.negocio.dominio.Requisicao;
-import com.hemorede.requisicao.apresentacao.RequisicaoRequest;
-import com.hemorede.expedicao.apresentacao.RastreamentoResponse;
+import com.hemorede.requisicao.negocio.aplicacao.RequisicaoRequest;
+import com.hemorede.expedicao.negocio.aplicacao.RastreamentoResponse;
 import com.hemorede.expedicao.negocio.aplicacao.RastreamentoService;
 import com.hemorede.requisicao.negocio.aplicacao.RequisicaoService;
 import jakarta.validation.Valid;

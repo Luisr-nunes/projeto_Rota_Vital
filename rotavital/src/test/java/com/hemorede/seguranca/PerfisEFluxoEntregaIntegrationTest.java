@@ -13,7 +13,7 @@ import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.requisicao.negocio.dominio.Hospital;
 import com.hemorede.expedicao.negocio.dominio.Motorista;
 import com.hemorede.expedicao.negocio.dominio.Veiculo;
-import com.hemorede.identidade.apresentacao.NovoUsuarioRequest;
+import com.hemorede.identidade.negocio.aplicacao.NovoUsuarioRequest;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.requisicao.dados.HospitalRepository;
 import com.hemorede.expedicao.dados.MotoristaRepository;

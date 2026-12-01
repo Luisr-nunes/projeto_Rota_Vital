@@ -1,6 +1,6 @@
 package com.hemorede.telemetria.negocio.aplicacao;
 
-import com.hemorede.telemetria.apresentacao.TelemetriaLeituraDTO;
+import com.hemorede.telemetria.negocio.aplicacao.TelemetriaLeituraDTO;
 import com.hemorede.exception.FilaTelemetriaCheiaException;
 import org.springframework.stereotype.Service;
 

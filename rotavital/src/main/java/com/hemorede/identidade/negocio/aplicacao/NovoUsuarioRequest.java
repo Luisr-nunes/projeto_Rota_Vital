@@ -1,4 +1,4 @@
-package com.hemorede.identidade.apresentacao;
+package com.hemorede.identidade.negocio.aplicacao;
 
 import com.hemorede.identidade.negocio.dominio.Perfil;
 import jakarta.validation.constraints.Email;

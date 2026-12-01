@@ -1,7 +1,7 @@
 package com.hemorede.telemetria.dados;
 
 import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
-import com.hemorede.telemetria.apresentacao.LeituraTemperaturaResponse;
+import com.hemorede.telemetria.negocio.aplicacao.LeituraTemperaturaResponse;
 import com.hemorede.telemetria.negocio.aplicacao.TelemetriaService;
 
 import java.time.Clock;

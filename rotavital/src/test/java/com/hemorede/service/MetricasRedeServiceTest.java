@@ -1,6 +1,6 @@
 package com.hemorede.service;
 
-import com.hemorede.indicadores.apresentacao.MetricasRedeResponse;
+import com.hemorede.indicadores.negocio.aplicacao.MetricasRedeResponse;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;

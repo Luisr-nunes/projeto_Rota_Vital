@@ -7,7 +7,7 @@ import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
 import com.hemorede.requisicao.negocio.dominio.Requisicao;
 import com.hemorede.exception.DiasPrevisaoInvalidoException;
-import com.hemorede.indicadores.negocio.dominio.ModeloProbabilisticoDemanda;
+import com.hemorede.indicadores.negocio.aplicacao.ModeloProbabilisticoDemanda;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.requisicao.dados.RequisicaoRepository;
 import org.junit.jupiter.api.Test;

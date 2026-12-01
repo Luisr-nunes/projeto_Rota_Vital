@@ -1,6 +1,6 @@
 package com.hemorede.indicadores.apresentacao;
 
-import com.hemorede.indicadores.apresentacao.MetricasRedeResponse;
+import com.hemorede.indicadores.negocio.aplicacao.MetricasRedeResponse;
 import com.hemorede.indicadores.negocio.aplicacao.MetricasRedeService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

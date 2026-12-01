@@ -1,6 +1,6 @@
 package com.hemorede.indicadores.negocio.aplicacao;
 
-import com.hemorede.indicadores.apresentacao.RelatorioHistoricoResponse;
+import com.hemorede.indicadores.negocio.aplicacao.RelatorioHistoricoResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

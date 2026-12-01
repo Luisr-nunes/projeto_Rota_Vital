@@ -2,8 +2,8 @@ package com.hemorede.requisicao.apresentacao;
 
 import com.hemorede.requisicao.negocio.dominio.Hospital;
 import com.hemorede.requisicao.negocio.dominio.Requisicao;
-import com.hemorede.requisicao.apresentacao.HospitalRequisicaoRequest;
-import com.hemorede.expedicao.apresentacao.RastreamentoResponse;
+import com.hemorede.requisicao.negocio.aplicacao.HospitalRequisicaoRequest;
+import com.hemorede.expedicao.negocio.aplicacao.RastreamentoResponse;
 import com.hemorede.requisicao.negocio.aplicacao.PortalHospitalService;
 import com.hemorede.seguranca.UsuarioAtual;
 import jakarta.validation.Valid;

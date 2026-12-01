@@ -4,7 +4,7 @@ import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.requisicao.negocio.dominio.Prioridade;
 import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
-import com.hemorede.indicadores.apresentacao.RelatorioHistoricoResponse;
+import com.hemorede.indicadores.negocio.aplicacao.RelatorioHistoricoResponse;
 
 import java.util.EnumMap;
 import java.util.Map;

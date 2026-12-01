@@ -1,9 +1,9 @@
 package com.hemorede.indicadores.apresentacao;
 
-import com.hemorede.indicadores.apresentacao.IndicadoresResponse;
-import com.hemorede.indicadores.apresentacao.PrevisaoDemandaResponse;
-import com.hemorede.indicadores.apresentacao.RiscoDesabastecimentoResponse;
-import com.hemorede.indicadores.apresentacao.TaxaDescarteResponse;
+import com.hemorede.indicadores.negocio.aplicacao.IndicadoresResponse;
+import com.hemorede.indicadores.negocio.aplicacao.PrevisaoDemandaResponse;
+import com.hemorede.indicadores.negocio.aplicacao.RiscoDesabastecimentoResponse;
+import com.hemorede.indicadores.negocio.aplicacao.TaxaDescarteResponse;
 import com.hemorede.indicadores.negocio.aplicacao.IndicadoresService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

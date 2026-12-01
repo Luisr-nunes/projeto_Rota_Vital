@@ -1,4 +1,4 @@
-package com.hemorede.indicadores.apresentacao;
+package com.hemorede.indicadores.negocio.aplicacao;
 
 import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;

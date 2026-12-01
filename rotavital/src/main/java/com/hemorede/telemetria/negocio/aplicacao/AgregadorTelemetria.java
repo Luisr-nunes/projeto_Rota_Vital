@@ -1,6 +1,6 @@
 package com.hemorede.telemetria.negocio.aplicacao;
 
-import com.hemorede.telemetria.apresentacao.LeituraTemperaturaResponse;
+import com.hemorede.telemetria.negocio.aplicacao.LeituraTemperaturaResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

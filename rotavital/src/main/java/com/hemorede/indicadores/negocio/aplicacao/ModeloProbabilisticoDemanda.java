@@ -1,4 +1,4 @@
-package com.hemorede.indicadores.negocio.dominio;
+package com.hemorede.indicadores.negocio.aplicacao;
 
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.exception.ModeloProbabilisticoIndisponivelException;

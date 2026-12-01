@@ -1,6 +1,6 @@
 package com.hemorede.telemetria.dados;
 
-import com.hemorede.telemetria.apresentacao.TelemetriaLeituraDTO;
+import com.hemorede.telemetria.negocio.aplicacao.TelemetriaLeituraDTO;
 import com.hemorede.telemetria.negocio.aplicacao.MetricasTelemetria;
 import com.hemorede.telemetria.negocio.aplicacao.TelemetriaIngestaoService;
 import org.junit.jupiter.api.DisplayName;

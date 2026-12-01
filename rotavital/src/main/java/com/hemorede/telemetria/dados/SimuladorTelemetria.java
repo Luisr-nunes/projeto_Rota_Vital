@@ -1,7 +1,7 @@
 package com.hemorede.telemetria.dados;
 
-import com.hemorede.telemetria.apresentacao.LeituraTemperaturaResponse;
-import com.hemorede.telemetria.apresentacao.TelemetriaLeituraDTO;
+import com.hemorede.telemetria.negocio.aplicacao.LeituraTemperaturaResponse;
+import com.hemorede.telemetria.negocio.aplicacao.TelemetriaLeituraDTO;
 import com.hemorede.exception.FilaTelemetriaCheiaException;
 import com.hemorede.telemetria.negocio.aplicacao.TelemetriaIngestaoService;
 import org.slf4j.Logger;

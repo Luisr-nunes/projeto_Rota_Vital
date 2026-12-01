@@ -1,4 +1,4 @@
-package com.hemorede.expedicao.apresentacao;
+package com.hemorede.expedicao.negocio.aplicacao;
 
 import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 

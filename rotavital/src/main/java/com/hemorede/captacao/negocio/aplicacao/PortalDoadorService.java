@@ -2,8 +2,8 @@ package com.hemorede.captacao.negocio.aplicacao;
 
 import com.hemorede.captacao.negocio.dominio.Doador;
 import com.hemorede.captacao.negocio.dominio.RegraElegibilidadeDoador;
-import com.hemorede.captacao.apresentacao.DadosDoadorRequest;
-import com.hemorede.captacao.apresentacao.DoadorPerfilResponse;
+import com.hemorede.captacao.negocio.aplicacao.DadosDoadorRequest;
+import com.hemorede.captacao.negocio.aplicacao.DoadorPerfilResponse;
 import com.hemorede.exception.AcessoNegadoRecursoException;
 import com.hemorede.exception.TransicaoStatusInvalidaException;
 import com.hemorede.estoque.negocio.aplicacao.BolsasDoDoador;

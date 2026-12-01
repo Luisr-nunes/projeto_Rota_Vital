@@ -1,6 +1,6 @@
 package com.hemorede.telemetria.apresentacao;
 
-import com.hemorede.telemetria.apresentacao.TelemetriaLeituraDTO;
+import com.hemorede.telemetria.negocio.aplicacao.TelemetriaLeituraDTO;
 import com.hemorede.telemetria.negocio.aplicacao.TelemetriaIngestaoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;

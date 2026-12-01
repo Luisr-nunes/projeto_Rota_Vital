@@ -2,7 +2,7 @@ package com.hemorede.requisicao.negocio.aplicacao;
 
 import com.hemorede.estoque.negocio.aplicacao.ReservaEstoque;
 import com.hemorede.expedicao.negocio.aplicacao.RoteirizacaoService;
-import com.hemorede.requisicao.apresentacao.AlocacaoResponse;
+import com.hemorede.requisicao.negocio.aplicacao.AlocacaoResponse;
 import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
 import com.hemorede.requisicao.negocio.dominio.Requisicao;

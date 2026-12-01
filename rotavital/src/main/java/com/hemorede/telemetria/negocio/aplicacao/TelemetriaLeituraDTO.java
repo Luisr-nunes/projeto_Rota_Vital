@@ -1,4 +1,4 @@
-package com.hemorede.telemetria.apresentacao;
+package com.hemorede.telemetria.negocio.aplicacao;
 
 import jakarta.validation.constraints.NotNull;
 

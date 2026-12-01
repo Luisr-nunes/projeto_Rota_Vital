@@ -2,7 +2,7 @@ package com.hemorede.controller;
 
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.exception.GlobalExceptionHandler;
-import com.hemorede.indicadores.negocio.dominio.ModeloProbabilisticoDemanda;
+import com.hemorede.indicadores.negocio.aplicacao.ModeloProbabilisticoDemanda;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.requisicao.dados.RequisicaoRepository;
 import com.hemorede.indicadores.negocio.aplicacao.IndicadoresService;

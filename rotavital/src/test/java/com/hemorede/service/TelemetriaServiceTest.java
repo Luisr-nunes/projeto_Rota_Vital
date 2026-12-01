@@ -3,7 +3,7 @@ package com.hemorede.service;
 import com.hemorede.expedicao.negocio.dominio.StatusVeiculo;
 import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
 import com.hemorede.expedicao.negocio.dominio.Veiculo;
-import com.hemorede.telemetria.apresentacao.LeituraTemperaturaResponse;
+import com.hemorede.telemetria.negocio.aplicacao.LeituraTemperaturaResponse;
 import com.hemorede.expedicao.dados.VeiculoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

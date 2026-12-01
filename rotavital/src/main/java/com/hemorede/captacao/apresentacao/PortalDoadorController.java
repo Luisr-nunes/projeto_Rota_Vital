@@ -1,7 +1,7 @@
 package com.hemorede.captacao.apresentacao;
 
-import com.hemorede.captacao.apresentacao.DadosDoadorRequest;
-import com.hemorede.captacao.apresentacao.DoadorPerfilResponse;
+import com.hemorede.captacao.negocio.aplicacao.DadosDoadorRequest;
+import com.hemorede.captacao.negocio.aplicacao.DoadorPerfilResponse;
 import com.hemorede.captacao.negocio.aplicacao.PortalDoadorService;
 import com.hemorede.seguranca.UsuarioAtual;
 import jakarta.validation.Valid;
