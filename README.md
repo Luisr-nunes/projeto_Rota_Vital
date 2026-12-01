@@ -302,6 +302,20 @@ mvn verify   # + testes *IT com PostgreSQL real (Testcontainers; precisa de Dock
 
 ---
 
+### Evidências da Parte 3
+
+Prints em [`doc/evidencias/parte3/`](doc/evidencias/parte3/), de 01/12/2026, depois do merge do PR #125 (commit `6f5b6da`).
+
+| Item | Evidência | Arquivo |
+|---|---|---|
+| C | Esteira: CI no PR, CI na `main` e fumaça em produção, todos verdes e em sequência | [`00-actions-resumo.png`](doc/evidencias/parte3/00-actions-resumo.png) |
+| C | CI na `main` no commit do merge (`mvn verify`: unitários, H2, Cucumber e PostgreSQL) | [`02-ci-main-verde.png`](doc/evidencias/parte3/02-ci-main-verde.png) |
+| D | Teste de fumaça: versão nova no ar, health `UP`, login 200 e API 401 sem login | [`03-fumaca-verde.png`](doc/evidencias/parte3/03-fumaca-verde.png) |
+| D | `/actuator/info` em produção com `versao` igual ao commit do merge | [`04-actuator-info.png`](doc/evidencias/parte3/04-actuator-info.png) |
+| B | Fluxo em produção: requisição aprovada com bolsa reservada por FEFO | [`07-requisicao-aprovada.png`](doc/evidencias/parte3/07-requisicao-aprovada.png) |
+| B | Fluxo em produção: entrega confirmada, bolsas UTILIZADA | [`08-entrega-confirmada.png`](doc/evidencias/parte3/08-entrega-confirmada.png) |
+| B | Fluxo em produção: doação registrada gera bolsa no estoque | [`09-doacao-registrada.png`](doc/evidencias/parte3/09-doacao-registrada.png) |
+
 ### Uso de IA (Parte 3)
 
 Política PO-CESAR-021, categoria **Condicionado**: a IA pode ser usada desde que o squad revise, teste e assuma cada mudança. Só código e dados sintéticos do Rota Vital passaram pela ferramenta.
