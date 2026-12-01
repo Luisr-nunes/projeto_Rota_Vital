@@ -1,11 +1,11 @@
 package com.hemorede.algoritmos;
 
-import com.hemorede.expedicao.domain.algorithm.GrafoRotas;
+import com.hemorede.expedicao.negocio.dominio.GrafoRotas;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.StatusBolsa;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

@@ -1,6 +1,6 @@
 package com.hemorede.domain.regras;
 
-import com.hemorede.domain.enums.Sexo;
+import com.hemorede.captacao.negocio.dominio.Sexo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -8,6 +8,7 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.hemorede.captacao.negocio.dominio.RegraElegibilidadeDoador;
 @DisplayName("RN-04 - Elegibilidade do doador")
 class RegraElegibilidadeDoadorTest {
 

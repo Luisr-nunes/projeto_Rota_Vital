@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.hemorede.indicadores.negocio.dominio.Estatistica;
 /**
  * Fórmulas conferidas com os exemplos das aulas e com valores de referência do
  * numpy/scipy (ddof=1, bias=False), as mesmas convenções do pandas no Colab.

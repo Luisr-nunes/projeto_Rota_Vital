@@ -1,6 +1,6 @@
 package com.hemorede.estruturas;
 
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 
 /**
  * Combina a {@link ListaEstoque} com a {@link PilhaHistorico}: toda entrada e
@@ -8,7 +8,7 @@ import com.hemorede.domain.model.Bolsa;
  * {@link #desfazer()} reverte a operação mais recente.
  *
  * <p>Tradução de {@code aed/u1/c/gestao_estoque.c}. É o ponto de entrada
- * pensado para a camada de serviço (ex.: {@code EstoqueService}) consumir.</p>
+ * pensado para a camada de serviço (ex.: {@code ConsultarEstoque}) consumir.</p>
  */
 public class GestaoEstoque {
 

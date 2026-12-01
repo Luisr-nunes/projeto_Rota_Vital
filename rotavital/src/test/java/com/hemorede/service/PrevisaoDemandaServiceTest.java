@@ -1,15 +1,15 @@
 package com.hemorede.service;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.requisicao.domain.enums.StatusRequisicao;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.requisicao.domain.model.ItemRequisicao;
-import com.hemorede.requisicao.domain.model.Requisicao;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.requisicao.negocio.dominio.Prioridade;
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
 import com.hemorede.exception.DiasPrevisaoInvalidoException;
-import com.hemorede.indicadores.ModeloProbabilisticoDemanda;
-import com.hemorede.repository.BolsaRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
+import com.hemorede.indicadores.negocio.aplicacao.ModeloProbabilisticoDemanda;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.hemorede.indicadores.negocio.aplicacao.IndicadoresService;
 class PrevisaoDemandaServiceTest {
 
     @Test

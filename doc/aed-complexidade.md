@@ -49,7 +49,7 @@ A classe [`FilaFEFO`](../rotavital/src/main/java/com/hemorede/algoritmos/FilaFEF
 
 ### 2.2. `IndiceEstoque` (`java.util.HashMap` / `EnumMap` por Tipo Sanguíneo)
 
-A classe [`IndiceEstoque`](../rotavital/src/main/java/com/hemorede/algoritmos/IndiceEstoque.java) funciona como um catálogo indexado onde a chave de acesso é o tipo sanguíneo ([`TipoSanguineo`](../rotavital/src/main/java/com/hemorede/domain/enums/TipoSanguineo.java) — 8 valores fixos) e o valor associado é uma instância exclusiva de [`FilaFEFO`](../rotavital/src/main/java/com/hemorede/algoritmos/FilaFEFO.java).
+A classe [`IndiceEstoque`](../rotavital/src/main/java/com/hemorede/algoritmos/IndiceEstoque.java) funciona como um catálogo indexado onde a chave de acesso é o tipo sanguíneo ([`TipoSanguineo`](../rotavital/src/main/java/com/hemorede/compartilhado/dominio/TipoSanguineo.java) — 8 valores fixos) e o valor associado é uma instância exclusiva de [`FilaFEFO`](../rotavital/src/main/java/com/hemorede/algoritmos/FilaFEFO.java).
 
 #### Tabela de Operações:
 

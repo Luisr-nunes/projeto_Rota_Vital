@@ -1,6 +1,6 @@
 package com.hemorede.relatorio;
 
-import com.hemorede.dto.RelatorioHistoricoResponse;
+import com.hemorede.indicadores.negocio.aplicacao.RelatorioHistoricoResponse;
 
 import java.util.ArrayList;
 import java.util.List;

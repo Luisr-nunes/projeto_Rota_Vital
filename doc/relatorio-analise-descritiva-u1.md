@@ -159,5 +159,5 @@ simulado da rede.
 
 - Fonte do estoque: `rotavital/src/main/java/com/hemorede/algoritmos/DadosSinteticos.java`;
 - persistência e requisições: `rotavital/src/main/java/com/hemorede/config/DataInitializer.java`;
-- regra do tempo: `rotavital/src/main/java/com/hemorede/service/IndicadoresService.java`;
+- regra do tempo: `rotavital/src/main/java/com/hemorede/indicadores/negocio/aplicacao/IndicadoresService.java`;
 - integração dos dados persistidos: commit `2f9ea6e` da PI2-109.

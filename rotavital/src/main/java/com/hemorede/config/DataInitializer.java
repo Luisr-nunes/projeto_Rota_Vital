@@ -1,31 +1,31 @@
 package com.hemorede.config;
 
 import com.hemorede.algoritmos.DadosSinteticos;
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.enums.StatusBolsa;
-import com.hemorede.requisicao.domain.enums.StatusRequisicao;
-import com.hemorede.expedicao.domain.enums.StatusRota;
-import com.hemorede.expedicao.domain.enums.StatusVeiculo;
-import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
-import com.hemorede.domain.model.Doador;
-import com.hemorede.domain.model.Estoque;
-import com.hemorede.domain.model.Hospital;
-import com.hemorede.requisicao.domain.model.ItemRequisicao;
-import com.hemorede.expedicao.domain.model.Motorista;
-import com.hemorede.requisicao.domain.model.Requisicao;
-import com.hemorede.expedicao.domain.model.Rota;
-import com.hemorede.expedicao.domain.model.Veiculo;
-import com.hemorede.repository.BolsaRepository;
-import com.hemorede.repository.DoadorRepository;
-import com.hemorede.repository.EstoqueRepository;
-import com.hemorede.repository.HospitalRepository;
-import com.hemorede.expedicao.infrastructure.repository.MotoristaRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
-import com.hemorede.expedicao.infrastructure.repository.RotaRepository;
-import com.hemorede.expedicao.infrastructure.repository.VeiculoRepository;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.requisicao.negocio.dominio.Prioridade;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
+import com.hemorede.expedicao.negocio.dominio.StatusRota;
+import com.hemorede.expedicao.negocio.dominio.StatusVeiculo;
+import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
+import com.hemorede.captacao.negocio.dominio.Doador;
+import com.hemorede.estoque.negocio.dominio.Estoque;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
+import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
+import com.hemorede.expedicao.negocio.dominio.Motorista;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
+import com.hemorede.expedicao.negocio.dominio.Rota;
+import com.hemorede.expedicao.negocio.dominio.Veiculo;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.captacao.dados.DoadorRepository;
+import com.hemorede.estoque.negocio.dominio.EstoqueRepository;
+import com.hemorede.requisicao.dados.HospitalRepository;
+import com.hemorede.expedicao.dados.MotoristaRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
+import com.hemorede.expedicao.dados.RotaRepository;
+import com.hemorede.expedicao.dados.VeiculoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -91,21 +91,21 @@ public class DataInitializer implements CommandLineRunner {
         log.info("Inicializando dados sintéticos da Hemorrede para demonstração da Entrega 02...");
 
         // 1. Hospitais da malha viária (N1 a N5)
-        Hospital h1 = hospitalRepository.save(new Hospital(null, "Hospital Regional Norte", "11.111.111/0001-11", "Zona Norte, Recife - PE", -8.0123, -34.8912, DadosSinteticos.N1_HOSPITAL_NORTE, null, null));
-        Hospital h2 = hospitalRepository.save(new Hospital(null, "Hospital Metropolitano Sul", "22.222.222/0001-22", "Zona Sul, Recife - PE", -8.1234, -34.9123, DadosSinteticos.N2_HOSPITAL_SUL, null, null));
-        Hospital h3 = hospitalRepository.save(new Hospital(null, "Hospital Esperança Leste", "33.333.333/0001-33", "Zona Leste, Recife - PE", -8.0567, -34.8765, DadosSinteticos.N3_HOSPITAL_LESTE, null, null));
-        Hospital h4 = hospitalRepository.save(new Hospital(null, "Hospital Universitário Oeste", "44.444.444/0001-44", "Zona Oeste, Recife - PE", -8.0432, -34.9456, DadosSinteticos.N4_HOSPITAL_OESTE, null, null));
-        Hospital h5 = hospitalRepository.save(new Hospital(null, "Hospital Central de Emergência II", "55.555.555/0001-55", "Área Central, Recife - PE", -8.0611, -34.8811, DadosSinteticos.N5_HOSPITAL_CENTRAL_II, null, null));
+        Hospital h1 = hospitalRepository.save(new Hospital(null, "Hospital Regional Norte", "11.111.111/0001-11", "Zona Norte, Recife - PE", -8.0123, -34.8912, DadosSinteticos.N1_HOSPITAL_NORTE, null));
+        Hospital h2 = hospitalRepository.save(new Hospital(null, "Hospital Metropolitano Sul", "22.222.222/0001-22", "Zona Sul, Recife - PE", -8.1234, -34.9123, DadosSinteticos.N2_HOSPITAL_SUL, null));
+        Hospital h3 = hospitalRepository.save(new Hospital(null, "Hospital Esperança Leste", "33.333.333/0001-33", "Zona Leste, Recife - PE", -8.0567, -34.8765, DadosSinteticos.N3_HOSPITAL_LESTE, null));
+        Hospital h4 = hospitalRepository.save(new Hospital(null, "Hospital Universitário Oeste", "44.444.444/0001-44", "Zona Oeste, Recife - PE", -8.0432, -34.9456, DadosSinteticos.N4_HOSPITAL_OESTE, null));
+        Hospital h5 = hospitalRepository.save(new Hospital(null, "Hospital Central de Emergência II", "55.555.555/0001-55", "Área Central, Recife - PE", -8.0611, -34.8811, DadosSinteticos.N5_HOSPITAL_CENTRAL_II, null));
 
         // 2. Estoque Central
-        Estoque estoqueCentral = estoqueRepository.save(new Estoque(null, h5, 1000, new ArrayList<>()));
+        Estoque estoqueCentral = estoqueRepository.save(Estoque.novo(h5.getId(), 1000));
 
         // 3. Doador Sintético Padrão
-        Doador doador = doadorRepository.save(new Doador(null, "Doador Sintético Central", "000.111.222-33", TipoSanguineo.O_POS, LocalDate.now().minusMonths(4), new ArrayList<>()));
+        Doador doador = doadorRepository.save(new Doador(null, "Doador Sintético Central", "000.111.222-33", TipoSanguineo.O_POS, LocalDate.now().minusMonths(4)));
 
         // 3.1 Doadores extras para demonstrar a HU01 (doador sem doação anterior e doador inativo)
-        doadorRepository.save(new Doador(null, "Doador Sintético A+", "000.111.222-44", TipoSanguineo.A_POS, null, new ArrayList<>()));
-        Doador doadorInativo = new Doador(null, "Doador Sintético Inativo", "000.111.222-55", TipoSanguineo.B_NEG, null, new ArrayList<>());
+        doadorRepository.save(new Doador(null, "Doador Sintético A+", "000.111.222-44", TipoSanguineo.A_POS, null));
+        Doador doadorInativo = new Doador(null, "Doador Sintético Inativo", "000.111.222-55", TipoSanguineo.B_NEG, null);
         doadorInativo.setAtivo(false);
         doadorRepository.save(doadorInativo);
 
@@ -118,8 +118,8 @@ public class DataInitializer implements CommandLineRunner {
                     .dataColeta(b.getDataColeta())
                     .dataValidade(b.getDataValidade())
                     .status(StatusBolsa.DISPONIVEL)
-                    .doador(doador)
-                    .estoque(estoqueCentral)
+                    .doadorId(doador.getId())
+                    .estoqueId(estoqueCentral.getId())
                     .build();
             bolsaRepository.save(nova);
         }

@@ -169,7 +169,7 @@ revertida. A rota calculada e devolvida na resposta; esta entrega nao cria um
 registro logistico de Rota com motorista e veiculo.
 
 Compatibilidade ainda usa `TipoSanguineo` atraves de
-`CompatibilidadeSanguineaService`; integracao da matriz PI2-165 pendente.
+`Estoque.reservar` (agregado); integracao da matriz PI2-165 pendente.
 Ver [testes BDD](testes-bdd.md) para execucao.
 
 ## HU06 — confirmar entrega (PI2-181)

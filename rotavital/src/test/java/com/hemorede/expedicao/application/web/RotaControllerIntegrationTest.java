@@ -2,12 +2,12 @@ package com.hemorede.expedicao.application.web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.security.test.context.support.WithMockUser;
-import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.model.Hospital;
-import com.hemorede.requisicao.domain.model.Requisicao;
-import com.hemorede.expedicao.application.dto.CalcularRotaRequest;
-import com.hemorede.repository.HospitalRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
+import com.hemorede.requisicao.negocio.dominio.Prioridade;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
+import com.hemorede.expedicao.apresentacao.CalcularRotaRequest;
+import com.hemorede.requisicao.dados.HospitalRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -29,6 +29,7 @@
   <a href="#solução">Solução</a> •
   <a href="#tecnologias-utilizadas">Tecnologias</a> •
   <a href="#como-rodar-localmente">Como rodar localmente</a> •
+  <a href="#arquitetura--ddd-em-código-trabalho-u2--parte-3">Arquitetura (DDD)</a> •
   <a href="#entregas">Entregas</a> •
   <a href="#integrantes">Integrantes</a>
 </p>
@@ -219,6 +220,105 @@ As telas de acesso e da jornada do hemocentro ficam em `rotavital/src/main/resou
 
 ---
 
+## Arquitetura — DDD em código (Trabalho U2 · Parte 3)
+
+O código segue o planejamento da Parte 2 ([`docs/arquitetura/`](docs/arquitetura/)): um pacote por **bounded context** ([Seção A.2](docs/arquitetura/secao-a-ddd.md)) e, dentro de cada um, as **três camadas** ([Seção C](docs/arquitetura/secao-c-tres-camadas.md)). Continua um monolito modular, com um deploy só ([ADR 0003](docs/arquitetura/adr/0003-decomposicao-modular-parte2.md)).
+
+### Contextos e camadas
+
+```
+com.hemorede
+├── compartilhado/dominio   kernel compartilhado: TipoSanguineo, HemoComponente, TipoRefrigeracao
+├── captacao                doadores e doações
+├── estoque  (core)         bolsas, validade, compatibilidade e reserva FEFO  ← agregado Estoque
+├── requisicao              pedidos dos hospitais, aprovação e entrega
+├── expedicao (core)        rotas, veículos, motoristas e rastreamento
+├── telemetria              leituras de temperatura dos veículos (fila em memória)
+├── indicadores             painéis de gestão, estatística e previsão (só leitura)
+└── identidade              login, perfis e JWT (subdomínio genérico)
+
+cada contexto
+├── apresentacao            controllers REST e DTOs só de HTTP
+├── negocio
+│   ├── aplicacao           casos de uso (orquestram, abrem a transação) e seus comandos/resultados
+│   └── dominio             entidades, objetos de valor, regras e interfaces dos repositórios
+└── dados                   implementação dos repositórios (JPA) e adaptadores (simulador)
+```
+
+| Contexto | Onde está o modelo | Fala com os outros por |
+|---|---|---|
+| **Estoque** (core) | Agregado [`Estoque`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/Estoque.java) (raiz), [`Bolsa`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/Bolsa.java), objetos de valor [`Validade`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/Validade.java), [`Quantidade`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/Quantidade.java), [`PedidoDeReserva`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/PedidoDeReserva.java) e [`BolsaColetada`](rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/BolsaColetada.java). Java puro; a JPA fica em `estoque/dados` ([ADR 0004](docs/arquitetura/adr/0004-anotacoes-jpa-camada-dados.md)). | Casos de uso públicos em `estoque/negocio/aplicacao`: `ReservaEstoque`, `MovimentacaoBolsas`, `RegistrarBolsa`, `BolsasDoDoador` e o resumo `BolsaResumo` |
+| Requisição | `Requisicao`, `ItemRequisicao`, `Hospital`, `RegraTransicaoRequisicao` | Reserva e movimenta bolsas só pelo Estoque público; guarda apenas os **ids** das bolsas |
+| Expedição (core) | `Rota`, `Veiculo`, `Motorista`, `GrafoRotas` (Dijkstra), `RegraRefrigeracao` | Despacha as bolsas por `MovimentacaoBolsas` |
+| Captação | `Doador`, `RegraElegibilidadeDoador` | Entrega a bolsa coletada por `RegistrarBolsa`; consulta e corrige por `BolsasDoDoador` |
+| Telemetria | Fila e agregador em `negocio/aplicacao`; simulador em `dados` (anticorrupção) | — |
+| Indicadores | `Estatistica`, `RegistroHistoricoRequisicao` | Lê os outros contextos (conformista, A.4) |
+| Identidade | `Usuario`, `Perfil` | — |
+
+Fora dos contextos ficam só o bootstrap (`HemoredeApplication`, `config/DataInitializer`), o tratamento de erros (`exception`, com o `GlobalExceptionHandler`), a segurança HTTP (`seguranca`) e as estruturas da disciplina de AED (`algoritmos`, `estruturas`).
+
+### Agregado Estoque: a raiz é o único ponto de alteração
+
+O `Estoque` é a raiz e protege as invariantes da [Seção B](docs/arquitetura/secao-b-agregado-estoque.md): I1 bolsa vencida nunca é reservada, I2 só bolsa compatível ABO/Rh, I3 FEFO, I4 tudo ou nada e I5 só bolsa `DISPONIVEL` é reservada. Toda mudança numa bolsa passa por um método da raiz: `registrar`, `reservar`, `despachar`, `confirmarEntrega`, `expurgarVencidas` e `corrigirTipoDoDoador`. Os métodos que mudam a `Bolsa` não são públicos, então nenhum caso de uso consegue alterá-la por fora; quem garante isso é o compilador. Os objetos de valor `Validade`, `Quantidade` e `PedidoDeReserva` são `record` imutáveis e validam os dados no construtor; a `BolsaColetada` também é imutável, e as datas dela são conferidas pelo `Estoque.registrar` (RN-03).
+
+Ciclo de TDD visível no histórico (vermelho → verde → refatoração): os commits `test(estoque): a raiz Estoque despacha, confirma a entrega e corrige o tipo (vermelho)`, `feat(estoque): ... (verde)` e `refactor(estoque): só a raiz Estoque altera uma Bolsa`.
+
+### Como a regra de dependência é garantida
+
+[`ArquiteturaContextosTest`](rotavital/src/test/java/com/hemorede/arquitetura/ArquiteturaContextosTest.java) lê os imports de todos os contextos a cada `mvn test` (e, portanto, a cada push na esteira). Ele falha quando:
+
+- o domínio importa Spring, ou outra camada do próprio contexto (no Estoque, também JPA);
+- a dependência sobe de camada (aplicação → apresentação, apresentação → dados);
+- alguém fora do Estoque usa o domínio ou as tabelas do Estoque, em vez dos casos de uso públicos;
+- aparece uma dependência nova entre contextos que não passa por `negocio.aplicacao`.
+
+Também rodam [`ArquiteturaEstoqueTest`](rotavital/src/test/java/com/hemorede/estoque/ArquiteturaEstoqueTest.java) (camadas do Estoque) e [`ControllerSemRepositorioTest`](rotavital/src/test/java/com/hemorede/arquitetura/ControllerSemRepositorioTest.java) (nenhum controller recebe repositório).
+
+### Diferenças em relação ao plano da Parte 2 (C.3)
+
+| Plano | No código | Por quê |
+|---|---|---|
+| Entidades sem `@Entity` em todos os contextos | Só o **Estoque** separou domínio e JPA. Captação, Requisição, Expedição e Identidade ainda têm as anotações JPA nas entidades do domínio (sem Spring). | A C.3 previa migrar o Estoque primeiro; os demais seguem o [ADR 0002](docs/arquitetura/adr/0002-mapeamento-jpa-nas-entidades.md) até serem migrados. O teste impede que o Estoque volte atrás. |
+| Nenhuma dependência direta entre contextos | O Estoque está isolado. Continuam diretas: Expedição ↔ Requisição (`Rota` e `Requisicao` ligadas por JPA), Telemetria → veículos da Expedição, Identidade → Doador/Hospital, e Indicadores lendo Requisição e Estoque. | Desfazer o vínculo JPA entre Rota e Requisição pede o evento `RequisicaoAprovada` (A.4) e mudança de esquema. A lista está no teste, com o motivo de cada item, e qualquer dependência nova quebra o build. |
+| `Hospital` sem contexto próprio | `Hospital` fica na Requisição (hospital solicitante); o Estoque guarda só o `hospital_id`. | Cada contexto guarda só o que precisa (A.2). |
+| `BolsaColetada` na Captação | Fica no domínio do Estoque; a Captação manda dados simples para `RegistrarBolsa`. | A invariante de entrada (RN-03) é do agregado Estoque. |
+| Identidade não aparecia na árvore | Virou o pacote `identidade`, com as mesmas camadas. | Subdomínio genérico (A.1); antes estava espalhado nos pacotes técnicos. |
+| Pacote `aed` | Mantidos `algoritmos` e `estruturas`. | Os relatórios de AED já citam esses caminhos. |
+| DTOs na apresentação | DTOs que são entrada ou saída de um caso de uso ficam em `negocio/aplicacao`; os só de HTTP ficam na apresentação. | Assim a aplicação não depende da apresentação (C.2). |
+
+O esquema do banco não mudou: a requisição continua usando a tabela `item_requisicao_bolsa`, e as colunas `doador_id` e `hospital_id` são as mesmas, agora lidas como número.
+
+### Como rodar os testes
+
+```bash
+cd rotavital
+mvn test     # unitários do domínio, arquitetura, integração com H2 e BDD (Cucumber)
+mvn verify   # + testes *IT com PostgreSQL real (Testcontainers; precisa de Docker)
+```
+
+- Domínio sem Spring nem banco: `src/test/java/com/hemorede/estoque/negocio/dominio` (`EstoqueTest`, `BolsaTest`, `MatrizCompatibilidadeTest`, `RegraFEFOTest`, `RegraValidadeBolsaTest`).
+- Cenário Gherkin direto no agregado: [`features-dominio/reservar_estoque.feature`](rotavital/src/test/resources/features-dominio/reservar_estoque.feature), executado por `EstoqueDominioBddTest`.
+- Cenários de aceitação pela API: `src/test/resources/features`, executados por `AceitacaoBddTest`.
+
+---
+
+### Uso de IA (Parte 3)
+
+Política PO-CESAR-021, categoria **Condicionado**: a IA pode ser usada desde que o squad revise, teste e assuma cada mudança. Só código e dados sintéticos do Rota Vital passaram pela ferramenta.
+
+| Ferramenta | Finalidade | Como foi validado |
+|---|---|---|
+| Claude (Anthropic) | Reorganizar o código em contextos e camadas (passo 1), isolar o Estoque atrás dos casos de uso públicos e escrever o `ArquiteturaContextosTest` | `mvn clean verify` completo (unitários, H2, Cucumber e PostgreSQL via Testcontainers) na máquina do squad em 01/12, antes do push. O build local revelou 3 problemas, todos corrigidos antes do push: o `EstruturasU1Test` ainda usava a API antiga da `Bolsa`, dois testes de telemetria estavam fora do pacote das classes e um `@MethodSource` apontava para o pacote antigo. Revisão do diff no PR por quem não fez a mudança. |
+| Claude (Anthropic) | Ciclo de TDD do agregado (raiz `Estoque` como único ponto de alteração) | Testes escritos antes do código, em commit separado (vermelho), depois implementação (verde) e refatoração; suíte completa verde. |
+| Claude (Anthropic) | Teste de fumaça pós-deploy (`fumaca.yml`) e versão em `/actuator/info` | `VersaoNoArIntegrationTest` no `mvn test`; execução real do workflow depois do merge na `main` (print em `doc/evidencias/`). |
+| Claude (Anthropic) | Rascunho desta seção e do roteiro da apresentação | Conferidos com o código e o histórico de commits pelo squad. |
+
+Registro detalhado: [`docs/arquitetura/uso-de-ia.md`](docs/arquitetura/uso-de-ia.md).
+
+Roteiro da apresentação de 01/12: [`doc/apresentacao/roteiro-parte3-ddd.md`](doc/apresentacao/roteiro-parte3-ddd.md).
+
+---
+
 ## Desafio de Infra — Container, TDD e Deploy
 
 Entrega da disciplina de Infraestrutura de Software (Unidade 2). As seções abaixo seguem o enunciado do desafio.
@@ -262,6 +362,7 @@ merge na main ─> GitHub Actions: mvn verify ──> verde
 - **URL no ar:** https://rota-vital-jnmx.onrender.com
 - **Gates ligados em 20/10:** a `main` é protegida (merge só por pull request, com o check `build-and-test` verde e a branch atualizada); o Render publica só depois do CI verde (Auto-Deploy "After CI Checks Pass"), o que inclui os testes `*IT` com PostgreSQL, e só troca o tráfego quando `/actuator/health` responde 200.
 - **Evidências** (execução vermelha, execução verde, rollback): [`doc/evidencias/`](doc/evidencias/README.md).
+- **Teste de fumaça depois do deploy (Parte 3):** o workflow [`fumaca.yml`](.github/workflows/fumaca.yml) roda quando a CI termina verde na `main`. Ele espera o Render colocar no ar o commit do merge (lido em `/actuator/info`, que mostra o `RENDER_GIT_COMMIT`) e confere que `/actuator/health` responde `UP`, que `/login.html` carrega e que a API sem login responde 401. Se a versão nova não subir em ~25 minutos ou alguma checagem falhar, o job fica vermelho. Também dá para rodar à mão em Actions → Fumaça em produção → Run workflow.
 - **Rollback:** Render → Events → Rollback, ou `git revert <hash>` + push. Passo a passo em [`doc/pipeline-deploy.md`](doc/pipeline-deploy.md).
 
 ### Decisões

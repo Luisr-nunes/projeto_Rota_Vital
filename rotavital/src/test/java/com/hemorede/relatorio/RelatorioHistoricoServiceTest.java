@@ -8,11 +8,14 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.hemorede.indicadores.negocio.aplicacao.GeradorHistoricoRequisicoes;
+import com.hemorede.indicadores.negocio.aplicacao.RelatorioHistoricoService;
+import com.hemorede.indicadores.negocio.dominio.RegistroHistoricoRequisicao;
 /**
  * Corretude da operação escolhida para a entrega de SO: a versão
  * sequencial e a versão com threads de plataforma, com diferentes
  * números de threads, têm que devolver exatamente o mesmo
- * {@link com.hemorede.dto.RelatorioHistoricoResponse.Resultado}, se
+ * {@link com.hemorede.indicadores.negocio.aplicacao.RelatorioHistoricoResponse.Resultado}, se
  * divergirem, há uma race condition na fusão dos parciais. (A comparação
  * opcional com virtual threads do Java 21 tem seu próprio teste, fora
  * deste módulo, ver {@code scripts/virtual-threads/}.)

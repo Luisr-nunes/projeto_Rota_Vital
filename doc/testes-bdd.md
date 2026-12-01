@@ -87,7 +87,7 @@ com `quantidadeNecessaria` e `quantidadeDisponivel`.
 Excecoes centralizadas no `GlobalExceptionHandler`. O cadastro HU03 e o contrato
 legado de `/aprovar` da main foram preservados.
 
-`CompatibilidadeSanguineaService` ainda delega ao enum existente `TipoSanguineo`.
+`Estoque.reservar` (agregado) ainda delega ao enum existente `TipoSanguineo`.
 A classe MatrizCompatibilidade nao consta dos dois arquivos recebidos: a troca
 para a matriz da PI2-165 deve ser feita nesse ponto de integracao, junto de Joao.
 O algoritmo existente de compatibilidade foi preservado; os cenarios novos

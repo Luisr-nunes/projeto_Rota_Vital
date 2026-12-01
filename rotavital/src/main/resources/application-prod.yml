@@ -16,5 +16,6 @@ management:
   endpoints:
     web:
       exposure:
-        # /actuator/prometheus não é exposto na borda pública (HTTPS/443); só em dev, HTTP/8080 local
-        include: health
+        # /actuator/prometheus não é exposto na borda pública (HTTPS/443); só em dev, HTTP/8080 local.
+        # info traz só nome e commit em produção, usado pelo teste de fumaça depois do deploy.
+        include: health,info

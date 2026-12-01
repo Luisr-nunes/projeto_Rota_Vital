@@ -1,7 +1,7 @@
 package com.hemorede.service;
 
-import com.hemorede.service.AgregadorTelemetria.Leitura;
-import com.hemorede.service.AgregadorTelemetria.ResumoVeiculo;
+import com.hemorede.telemetria.negocio.aplicacao.AgregadorTelemetria.Leitura;
+import com.hemorede.telemetria.negocio.aplicacao.AgregadorTelemetria.ResumoVeiculo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -15,6 +15,7 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.hemorede.telemetria.negocio.aplicacao.AgregadorTelemetria;
 /**
  * Benchmark comparativo sequencial vs concorrente para o {@link AgregadorTelemetria} (PI2-169).
  * Mede tempo de execução (ms), throughput (leituras/segundo) e speedup, além de

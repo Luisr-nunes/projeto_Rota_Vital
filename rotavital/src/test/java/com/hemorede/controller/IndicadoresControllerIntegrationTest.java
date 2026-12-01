@@ -1,17 +1,17 @@
 package com.hemorede.controller;
 
-import com.hemorede.domain.enums.HemoComponente;
+import com.hemorede.compartilhado.dominio.HemoComponente;
 import org.springframework.security.test.context.support.WithMockUser;
-import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.enums.StatusBolsa;
-import com.hemorede.requisicao.domain.enums.StatusRequisicao;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
-import com.hemorede.domain.model.Hospital;
-import com.hemorede.requisicao.domain.model.Requisicao;
-import com.hemorede.repository.BolsaRepository;
-import com.hemorede.repository.HospitalRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
+import com.hemorede.requisicao.negocio.dominio.Prioridade;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.requisicao.dados.HospitalRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -79,7 +79,7 @@ class IndicadoresControllerIntegrationTest {
         // 1. Obtém ou cria hospital para atender a Foreign Key da requisição
         Hospital hospital = hospitalRepository.findAll().stream().findFirst().orElseGet(() ->
                 hospitalRepository.save(new Hospital(
-                        null, "Hospital de Teste", "99.999.999/0001-99", "Rua Teste, 100", -8.05, -34.88, "N99", null, null
+                        null, "Hospital de Teste", "99.999.999/0001-99", "Rua Teste, 100", -8.05, -34.88, "N99", null
                 ))
         );
 

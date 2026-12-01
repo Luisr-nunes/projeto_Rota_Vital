@@ -1,9 +1,9 @@
 package com.hemorede.service;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.StatusBolsa;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.exception.DiasPrevisaoInvalidoException;
 import com.hemorede.exception.ModeloProbabilisticoIndisponivelException;
 import org.junit.jupiter.api.Test;
@@ -17,6 +17,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.hemorede.indicadores.negocio.aplicacao.IndicadoresService;
 class RiscoDesabastecimentoServiceTest {
 
     private final IndicadoresService service = new IndicadoresService();

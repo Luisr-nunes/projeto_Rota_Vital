@@ -1,11 +1,13 @@
 package com.hemorede.algoritmos;
 
-import com.hemorede.expedicao.domain.algorithm.GrafoRotas;
+import com.hemorede.estoque.negocio.dominio.FilaFEFO;
+import com.hemorede.estoque.negocio.dominio.IndiceEstoque;
+import com.hemorede.expedicao.negocio.dominio.GrafoRotas;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

@@ -1,0 +1,80 @@
+package com.hemorede.requisicao.negocio.aplicacao;
+
+import com.hemorede.estoque.negocio.aplicacao.ReservaEstoque;
+import com.hemorede.expedicao.negocio.aplicacao.RoteirizacaoService;
+import com.hemorede.requisicao.negocio.aplicacao.AlocacaoResponse;
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
+import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
+import com.hemorede.requisicao.negocio.dominio.RegraTransicaoRequisicao;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Orquestra a alocação da requisição e o cálculo de sua rota. */
+@Service
+public class AlocacaoService {
+
+    private final RequisicaoRepository requisicaoRepository;
+    private final RoteirizacaoService roteirizacaoService;
+    private final ReservaEstoque reservaEstoque;
+    private final BolsasDaRequisicao bolsasDaRequisicao;
+
+    public AlocacaoService(RequisicaoRepository requisicaoRepository,
+                           RoteirizacaoService roteirizacaoService,
+                           ReservaEstoque reservaEstoque,
+                           BolsasDaRequisicao bolsasDaRequisicao) {
+        this.requisicaoRepository = requisicaoRepository;
+        this.roteirizacaoService = roteirizacaoService;
+        this.reservaEstoque = reservaEstoque;
+        this.bolsasDaRequisicao = bolsasDaRequisicao;
+    }
+
+    @Transactional
+    public AlocacaoResponse alocarRequisicao(Long requisicaoId) {
+        Requisicao requisicao = requisicaoRepository.findById(requisicaoId)
+                .orElseThrow(() -> new IllegalArgumentException("Requisição não encontrada: " + requisicaoId));
+
+        if (!RegraTransicaoRequisicao.permitida(requisicao.getStatus(), StatusRequisicao.ALOCADA)) {
+            throw new IllegalStateException("A requisição precisa estar pendente para ser alocada: " + requisicaoId);
+        }
+        if (requisicao.getItens() == null || requisicao.getItens().isEmpty()) {
+            throw new IllegalStateException("A requisição não tem itens para alocar: " + requisicaoId);
+        }
+
+        // Calcula e salva a rota antes de reservar; o rollback protege o fluxo se faltar estoque.
+        var rota = roteirizacaoService.calcularRotaMinima(requisicao);
+        for (ItemRequisicao item : requisicao.getItens()) {
+            reservar(item);
+        }
+
+        requisicao.setStatus(StatusRequisicao.ALOCADA);
+        requisicaoRepository.save(requisicao);
+        bolsasDaRequisicao.preencher(requisicao);
+        List<AlocacaoResponse.BolsaAlocada> bolsas = requisicao.getItens().stream()
+                .flatMap(item -> item.getBolsasAlocadas().stream())
+                .map(bolsa -> new AlocacaoResponse.BolsaAlocada(
+                        bolsa.id(), bolsa.tipoSanguineo(), bolsa.hemoComponente(), bolsa.dataValidade()))
+                .toList();
+        return new AlocacaoResponse(requisicao.getId(), requisicao.getStatus(), bolsas,
+                rota.caminho(), rota.custoTotal());
+    }
+
+    private void reservar(ItemRequisicao item) {
+        if (item == null || item.getHemoComponente() == null || item.getTipoSanguineo() == null
+                || item.getQuantidade() == null || item.getQuantidade() <= 0) {
+            throw new IllegalStateException("Item de requisição inválido para alocação");
+        }
+        if (item.getIdsBolsasAlocadas() == null) {
+            item.setIdsBolsasAlocadas(new ArrayList<>());
+        }
+        int quantidadeRestante = item.getQuantidade() - item.getIdsBolsasAlocadas().size();
+        if (quantidadeRestante > 0) {
+            reservaEstoque.reservar(item.getHemoComponente(), item.getTipoSanguineo(), quantidadeRestante)
+                    .forEach(bolsa -> item.getIdsBolsasAlocadas().add(bolsa.id()));
+        }
+    }
+}

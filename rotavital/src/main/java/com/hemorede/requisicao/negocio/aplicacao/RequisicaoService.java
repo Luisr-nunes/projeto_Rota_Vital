@@ -1,0 +1,161 @@
+package com.hemorede.requisicao.negocio.aplicacao;
+
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
+import com.hemorede.exception.EstoqueInsuficienteException;
+import com.hemorede.exception.EstoqueCompativelInsuficienteException;
+import com.hemorede.exception.NenhumaBolsaCompativelException;
+import com.hemorede.exception.TransicaoStatusInvalidaException;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
+import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
+import com.hemorede.requisicao.negocio.dominio.RegraTransicaoRequisicao;
+import com.hemorede.requisicao.negocio.aplicacao.ItemRequisicaoRequest;
+import com.hemorede.requisicao.negocio.aplicacao.RequisicaoRequest;
+import com.hemorede.requisicao.dados.HospitalRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
+import com.hemorede.estoque.negocio.aplicacao.ReservaEstoque;
+import com.hemorede.expedicao.negocio.aplicacao.RastreamentoService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Regra de negócio 8: uma requisição só é aprovada quando todos os seus
+ * itens conseguem ter a quantidade total de bolsas compatíveis alocadas.
+ */
+@Service
+public class RequisicaoService {
+
+    private final RequisicaoRepository requisicaoRepository;
+    private final HospitalRepository hospitalRepository;
+    private final ReservaEstoque reservaEstoque;
+    private final BolsasDaRequisicao bolsasDaRequisicao;
+    /** Opcional para manter o construtor dos testes unitários; encerra a rota na entrega. */
+    private RastreamentoService rastreamentoService;
+
+    public RequisicaoService(RequisicaoRepository requisicaoRepository,
+                             HospitalRepository hospitalRepository,
+                             ReservaEstoque reservaEstoque,
+                             BolsasDaRequisicao bolsasDaRequisicao) {
+        this.requisicaoRepository = requisicaoRepository;
+        this.hospitalRepository = hospitalRepository;
+        this.reservaEstoque = reservaEstoque;
+        this.bolsasDaRequisicao = bolsasDaRequisicao;
+    }
+
+    public List<Requisicao> listar() {
+        return bolsasDaRequisicao.preencher(requisicaoRepository.findAll());
+    }
+
+    /** @throws IllegalArgumentException se a requisição não existir (404) */
+    public Requisicao buscarPorId(Long id) {
+        return bolsasDaRequisicao.preencher(requisicaoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Requisição não encontrada: " + id)));
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setRastreamentoService(RastreamentoService rastreamentoService) {
+        this.rastreamentoService = rastreamentoService;
+    }
+
+    /**
+     * HU03 - Registrar requisição hospitalar. Monta a requisição a partir do
+     * DTO validado, vinculada a um hospital existente, sempre com status
+     * {@code PENDENTE} e data de solicitação definida pelo servidor.
+     *
+     * @throws IllegalArgumentException se o hospital não existir (404)
+     */
+    @Transactional
+    public Requisicao registrar(RequisicaoRequest request) {
+        Hospital hospital = hospitalRepository.findById(request.hospitalId())
+                .orElseThrow(() -> new IllegalArgumentException("Hospital não encontrado: " + request.hospitalId()));
+
+        Requisicao requisicao = new Requisicao();
+        requisicao.setHospitalSolicitante(hospital);
+        requisicao.setPrioridade(request.prioridade());
+        requisicao.setStatus(StatusRequisicao.PENDENTE);
+
+        List<ItemRequisicao> itens = new ArrayList<>();
+        for (ItemRequisicaoRequest dadosItem : request.itens()) {
+            ItemRequisicao item = new ItemRequisicao();
+            item.setRequisicao(requisicao);
+            item.setHemoComponente(dadosItem.hemoComponente());
+            item.setTipoSanguineo(dadosItem.tipoSanguineo());
+            item.setQuantidade(dadosItem.quantidade());
+            itens.add(item);
+        }
+        requisicao.setItens(itens);
+
+        return bolsasDaRequisicao.preencher(requisicaoRepository.save(requisicao));
+    }
+
+    @Transactional
+    public Requisicao aprovar(Long requisicaoId) {
+        Requisicao requisicao = requisicaoRepository.findById(requisicaoId)
+                .orElseThrow(() -> new IllegalArgumentException("Requisição não encontrada: " + requisicaoId));
+
+        // RN-09: só PENDENTE pode ser aprovada. Antes, uma requisição ENTREGUE voltava a APROVADA.
+        if (!RegraTransicaoRequisicao.permitida(requisicao.getStatus(), StatusRequisicao.APROVADA)) {
+            throw new TransicaoStatusInvalidaException("Requisição " + requisicaoId + " está "
+                    + requisicao.getStatus() + "; só requisição PENDENTE pode ser aprovada");
+        }
+
+        // Se algum item não conseguir ser 100% alocado, a EstoqueInsuficienteException
+        // propaga e o Spring reverte toda a transação (nenhuma bolsa fica
+        // parcialmente reservada) — a requisição permanece com o status atual
+        // (PENDENTE), coerente com a HU04. Um "save" explícito aqui antes de
+        // relançar a exceção seria desfeito pelo próprio rollback, por isso
+        // não é necessário.
+        for (ItemRequisicao item : requisicao.getItens()) {
+            try {
+                int jaAlocadas = item.getIdsBolsasAlocadas() == null ? 0 : item.getIdsBolsasAlocadas().size();
+                int quantidadeRestante = item.getQuantidade() - jaAlocadas;
+                if (quantidadeRestante > 0) {
+                    if (item.getIdsBolsasAlocadas() == null) {
+                        item.setIdsBolsasAlocadas(new ArrayList<>());
+                    }
+                    reservaEstoque.reservar(item.getHemoComponente(), item.getTipoSanguineo(), quantidadeRestante)
+                            .forEach(bolsa -> item.getIdsBolsasAlocadas().add(bolsa.id()));
+                }
+            } catch (NenhumaBolsaCompativelException | EstoqueCompativelInsuficienteException ex) {
+                // Preserva o contrato 422 do endpoint legado /aprovar.
+                throw new EstoqueInsuficienteException(ex.getMessage());
+            }
+        }
+
+        requisicao.setStatus(StatusRequisicao.APROVADA);
+        return bolsasDaRequisicao.preencher(requisicaoRepository.save(requisicao));
+    }
+
+    /**
+     * HU06 - Confirmar entrega. Só vale para requisição com bolsas já
+     * reservadas (ALOCADA, APROVADA ou EM_ROTA): ela passa a ENTREGUE e cada
+     * bolsa RESERVADA/EM_TRANSITO passa a UTILIZADA. Qualquer outro status
+     * (PENDENTE, ENTREGUE, CANCELADA) é recusado sem alterar nada.
+     *
+     * @throws IllegalArgumentException se a requisição não existir (404)
+     * @throws TransicaoStatusInvalidaException se a transição não for permitida (409)
+     */
+    @Transactional
+    public Requisicao confirmarEntrega(Long requisicaoId) {
+        Requisicao requisicao = requisicaoRepository.findById(requisicaoId)
+                .orElseThrow(() -> new IllegalArgumentException("Requisição não encontrada: " + requisicaoId));
+
+        if (!RegraTransicaoRequisicao.permitida(requisicao.getStatus(), StatusRequisicao.ENTREGUE)) {
+            throw new TransicaoStatusInvalidaException("Requisição " + requisicaoId + " está "
+                    + requisicao.getStatus() + "; só é possível confirmar a entrega de requisição alocada");
+        }
+
+        // O Estoque confere e muda o status das bolsas (RESERVADA/EM_TRANSITO -> UTILIZADA); se alguma
+        // não puder ser entregue, lança TransicaoStatusInvalidaException e nada muda.
+        bolsasDaRequisicao.confirmarUso(requisicao);
+
+        requisicao.setStatus(StatusRequisicao.ENTREGUE);
+        if (rastreamentoService != null) {
+            rastreamentoService.encerrarRota(requisicao);
+        }
+        return bolsasDaRequisicao.preencher(requisicaoRepository.save(requisicao));
+    }
+}

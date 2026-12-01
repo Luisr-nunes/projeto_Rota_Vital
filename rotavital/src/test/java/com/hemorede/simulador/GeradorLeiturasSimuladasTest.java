@@ -1,8 +1,8 @@
 package com.hemorede.simulador;
 
-import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
-import com.hemorede.dto.LeituraTemperaturaResponse;
-import com.hemorede.service.TelemetriaService;
+import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
+import com.hemorede.telemetria.negocio.aplicacao.LeituraTemperaturaResponse;
+import com.hemorede.telemetria.negocio.aplicacao.TelemetriaService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,6 +19,7 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.hemorede.telemetria.dados.GeradorLeiturasSimuladas;
 /**
  * Simulador de veículos (PI2-170): leituras sintéticas válidas nos cenários
  * baixo/moderado/alto, conforme o contrato de doc/telemetria.md.

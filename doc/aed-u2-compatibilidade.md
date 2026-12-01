@@ -28,7 +28,7 @@ Este documento registra:
 
 ### 2.1 Escopo Didático: Transfusão de Concentrado de Hemácias (Erithrócitos)
 
-Para fins didáticos e operacionais do domínio do **Rota Vital**, a regra de compatibilidade sanguínea implementada em [`TipoSanguineo.java`](../rotavital/src/main/java/com/hemorede/domain/enums/TipoSanguineo.java) e exposta por [`CompatibilidadeSanguineaService.java`](../rotavital/src/main/java/com/hemorede/service/CompatibilidadeSanguineaService.java) adota o modelo clássico de **transfusão de concentrado de hemácias** (*packed red blood cells*):
+Para fins didáticos e operacionais do domínio do **Rota Vital**, a regra de compatibilidade sanguínea implementada em [`TipoSanguineo.java`](../rotavital/src/main/java/com/hemorede/compartilhado/dominio/TipoSanguineo.java) e exposta por [`CompatibilidadeSanguineaService.java`](../rotavital/src/main/java/com/hemorede/service/CompatibilidadeSanguineaService.java) adota o modelo clássico de **transfusão de concentrado de hemácias** (*packed red blood cells*):
 
 1. **Sistema ABO (Antígenos de superfície A e B vs. Anticorpos plasmáticos anti-A e anti-B):**
    - O **doador $O$** não possui antígenos $A$ nem $B$ na membrana das hemácias, podendo doar hemácias para receptores $O, A, B$ e $AB$.
@@ -61,7 +61,7 @@ A tabela abaixo representa a matriz booleana $M_{8 \times 8}$ onde as **linhas**
 
 ### 2.3 Conjuntos de Doadores Compatíveis por Receptor (Visão da Alocação)
 
-Na implementação de [`TipoSanguineo.java`](../rotavital/src/main/java/com/hemorede/domain/enums/TipoSanguineo.java#L13-L22), cada receptor $R$ mapeia diretamente para a lista de seus tipos doadores válidos $C(R)$:
+Na implementação de [`TipoSanguineo.java`](../rotavital/src/main/java/com/hemorede/compartilhado/dominio/TipoSanguineo.java#L13-L22), cada receptor $R$ mapeia diretamente para a lista de seus tipos doadores válidos $C(R)$:
 
 | Receptor Solicitado (`ItemRequisicao`) | Conjunto de Doadores Compatíveis $C(R)$ | Cardinalidade $|C(R)|$ |
 | :--- | :--- | :---: |
@@ -98,7 +98,7 @@ Para a análise assintótica formal do processo de alocação na HU08, definem-s
 
 ### 3.2 Complexidade da Matriz de Compatibilidade ABO/Rh ($8 \times 8$)
 
-Seja na representação matricial bidimensional `boolean[8][8]` indexada por `doador.ordinal()` e `receptor.ordinal()`, seja no mapa imutável `Map<TipoSanguineo, List<TipoSanguineo>>` em [`TipoSanguineo.java`](../rotavital/src/main/java/com/hemorede/domain/enums/TipoSanguineo.java):
+Seja na representação matricial bidimensional `boolean[8][8]` indexada por `doador.ordinal()` e `receptor.ordinal()`, seja no mapa imutável `Map<TipoSanguineo, List<TipoSanguineo>>` em [`TipoSanguineo.java`](../rotavital/src/main/java/com/hemorede/compartilhado/dominio/TipoSanguineo.java):
 
 | Operação | Método | Complexidade Temporal (Caso Médio e Pior Caso) | Complexidade Espacial | Justificativa |
 | :--- | :--- | :---: | :---: | :--- |
@@ -243,7 +243,7 @@ sequenceDiagram
 
 ### 5.2 Rastreabilidade com o Código-Fonte e Testes
 
-- **Regras ABO/Rh e Matriz de Compatibilidade:** [`TipoSanguineo.java`](../rotavital/src/main/java/com/hemorede/domain/enums/TipoSanguineo.java) e [`CompatibilidadeSanguineaService.java`](../rotavital/src/main/java/com/hemorede/service/CompatibilidadeSanguineaService.java)
+- **Regras ABO/Rh e Matriz de Compatibilidade:** [`TipoSanguineo.java`](../rotavital/src/main/java/com/hemorede/compartilhado/dominio/TipoSanguineo.java) e [`CompatibilidadeSanguineaService.java`](../rotavital/src/main/java/com/hemorede/service/CompatibilidadeSanguineaService.java)
 - **Estruturas AED (Fila FEFO, Índice Hash e Grafo Dijkstra):** [`FilaFEFO.java`](../rotavital/src/main/java/com/hemorede/algoritmos/FilaFEFO.java), [`IndiceEstoque.java`](../rotavital/src/main/java/com/hemorede/algoritmos/IndiceEstoque.java) e [`GrafoRotas.java`](../rotavital/src/main/java/com/hemorede/algoritmos/GrafoRotas.java)
 - **Orquestração Alocação = Compatibilidade + FEFO + Rota:** [`AlocacaoService.java`](../rotavital/src/main/java/com/hemorede/service/AlocacaoService.java), [`RoteirizacaoService.java`](../rotavital/src/main/java/com/hemorede/service/RoteirizacaoService.java), [`AlocacaoController.java`](../rotavital/src/main/java/com/hemorede/controller/AlocacaoController.java) e [`AlocacaoResponse.java`](../rotavital/src/main/java/com/hemorede/dto/AlocacaoResponse.java)
 - **Especificação Executável (BDD Cucumber — HU08):** [`alocar_bolsa.feature`](../rotavital/src/test/resources/features/alocar_bolsa.feature) e [`RequisicaoSteps.java`](../rotavital/src/test/java/com/hemorede/bdd/RequisicaoSteps.java)

@@ -1,12 +1,12 @@
 package com.hemorede.expedicao.application.service;
 
 import com.hemorede.algoritmos.DadosSinteticos;
-import com.hemorede.expedicao.domain.algorithm.GrafoRotas;
-import com.hemorede.domain.model.Hospital;
-import com.hemorede.requisicao.domain.model.Requisicao;
+import com.hemorede.expedicao.negocio.dominio.GrafoRotas;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
 import com.hemorede.exception.RotaIndisponivelException;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
-import com.hemorede.expedicao.infrastructure.repository.VeiculoRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
+import com.hemorede.expedicao.dados.VeiculoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -15,6 +15,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
+import com.hemorede.expedicao.negocio.aplicacao.RoteirizacaoService;
 /**
  * Testes unitários (sem Spring) de {@link RoteirizacaoService#calcularRotaMinima(Requisicao)}
  * cobrindo os cenários da HU05, incluindo o cenário 2 (sem rota alcançável).

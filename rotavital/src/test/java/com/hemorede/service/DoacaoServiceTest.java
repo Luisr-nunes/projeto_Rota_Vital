@@ -1,9 +1,10 @@
 package com.hemorede.service;
 
-import com.hemorede.domain.model.Doador;
+import com.hemorede.captacao.negocio.dominio.Doador;
 import com.hemorede.exception.DoacaoForaDoIntervaloException;
-import com.hemorede.repository.BolsaRepository;
-import com.hemorede.repository.DoadorRepository;
+import com.hemorede.estoque.negocio.aplicacao.BolsasDoDoador;
+import com.hemorede.estoque.negocio.aplicacao.RegistrarBolsa;
+import com.hemorede.captacao.dados.DoadorRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.hemorede.captacao.negocio.aplicacao.DoacaoService;
 @DisplayName("DoacaoService - regra de intervalo mínimo entre doações")
 class DoacaoServiceTest {
 
@@ -30,7 +32,7 @@ class DoacaoServiceTest {
     @BeforeEach
     void setUp() {
         repository = mock(DoadorRepository.class);
-        service = new DoacaoService(repository, mock(BolsaRepository.class));
+        service = new DoacaoService(repository, mock(BolsasDoDoador.class), mock(RegistrarBolsa.class));
         ReflectionTestUtils.setField(service, "intervaloMinimoDias", INTERVALO);
     }
 

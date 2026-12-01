@@ -1,14 +1,15 @@
 package com.hemorede.domain.regras;
 
-import com.hemorede.requisicao.domain.enums.StatusRequisicao;
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import static com.hemorede.requisicao.domain.enums.StatusRequisicao.*;
+import static com.hemorede.requisicao.negocio.dominio.StatusRequisicao.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.hemorede.requisicao.negocio.dominio.RegraTransicaoRequisicao;
 @DisplayName("RN-09 - Máquina de estados da requisição")
 class RegraTransicaoRequisicaoTest {
 

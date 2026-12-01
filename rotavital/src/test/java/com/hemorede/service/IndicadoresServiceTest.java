@@ -1,17 +1,17 @@
 package com.hemorede.service;
 
 import com.hemorede.algoritmos.DadosSinteticos;
-import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.enums.StatusBolsa;
-import com.hemorede.requisicao.domain.enums.StatusRequisicao;
-import com.hemorede.expedicao.domain.enums.StatusRota;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
-import com.hemorede.requisicao.domain.model.Requisicao;
-import com.hemorede.expedicao.domain.model.Rota;
-import com.hemorede.indicadores.DadosIndicadoresSinteticos;
-import com.hemorede.repository.BolsaRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
+import com.hemorede.requisicao.negocio.dominio.Prioridade;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
+import com.hemorede.expedicao.negocio.dominio.StatusRota;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
+import com.hemorede.expedicao.negocio.dominio.Rota;
+import com.hemorede.indicadores.dados.DadosIndicadoresSinteticos;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
+import com.hemorede.indicadores.negocio.aplicacao.IndicadoresService;
 @DisplayName("Indicadores estatísticos e operacionais (HU07)")
 class IndicadoresServiceTest {
 

@@ -1,11 +1,11 @@
 package com.hemorede.controller;
 
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.exception.GlobalExceptionHandler;
-import com.hemorede.indicadores.ModeloProbabilisticoDemanda;
-import com.hemorede.repository.BolsaRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
-import com.hemorede.service.IndicadoresService;
+import com.hemorede.indicadores.negocio.aplicacao.ModeloProbabilisticoDemanda;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
+import com.hemorede.indicadores.negocio.aplicacao.IndicadoresService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -20,6 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.hemorede.indicadores.apresentacao.IndicadoresController;
 class PrevisaoDemandaControllerTest {
 
     private MockMvc mvc;

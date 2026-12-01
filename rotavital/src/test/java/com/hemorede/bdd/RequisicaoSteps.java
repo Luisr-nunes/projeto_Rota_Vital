@@ -1,17 +1,19 @@
 package com.hemorede.bdd;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.enums.StatusBolsa;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.requisicao.domain.enums.StatusRequisicao;
-import com.hemorede.domain.model.Bolsa;
-import com.hemorede.domain.model.Hospital;
-import com.hemorede.requisicao.domain.model.ItemRequisicao;
-import com.hemorede.requisicao.domain.model.Requisicao;
-import com.hemorede.repository.BolsaRepository;
-import com.hemorede.repository.HospitalRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.requisicao.negocio.dominio.Prioridade;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
+import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.estoque.dados.BolsaJpaEntity;
+import com.hemorede.estoque.dados.BolsaJpaRepository;
+import com.hemorede.requisicao.dados.HospitalRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
 import io.cucumber.java.Before;
 import io.cucumber.java.pt.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +40,7 @@ public class RequisicaoSteps {
     @Autowired private HospitalRepository hospitais;
     @Autowired private RequisicaoRepository requisicoes;
     @Autowired private BolsaRepository bolsas;
+    @Autowired private BolsaJpaRepository bolsasJpa;
     @Autowired private PlatformTransactionManager transactionManager;
 
     private final Map<String, Long> bolsasPorNome = new HashMap<>();
@@ -140,8 +143,8 @@ public class RequisicaoSteps {
     public void conferirAssociacao(String nome) {
         transacao().executeWithoutResult(status -> {
             Requisicao requisicao = requisicoes.findById(requisicaoId).orElseThrow();
-            assertTrue(requisicao.getItens().stream().flatMap(i -> i.getBolsasAlocadas().stream())
-                    .anyMatch(b -> b.getId().equals(bolsasPorNome.get(nome))));
+            assertTrue(requisicao.getItens().stream().flatMap(i -> i.getIdsBolsasAlocadas().stream())
+                    .anyMatch(id -> id.equals(bolsasPorNome.get(nome))));
         });
     }
 
@@ -149,7 +152,7 @@ public class RequisicaoSteps {
     public void conferirSemAssociacoes() {
         transacao().executeWithoutResult(status -> assertTrue(
                 requisicoes.findById(requisicaoId).orElseThrow().getItens().stream()
-                        .allMatch(i -> i.getBolsasAlocadas().isEmpty())));
+                        .allMatch(i -> i.getIdsBolsasAlocadas().isEmpty())));
     }
 
     @Entao("a resposta inclui rota e custo")
@@ -172,11 +175,11 @@ public class RequisicaoSteps {
         // Fixture do contrato HU06: nao substitui o teste de alocacao da HU08.
         transacao().executeWithoutResult(status -> {
             Requisicao requisicao = requisicoes.findById(requisicaoId).orElseThrow();
-            Bolsa bolsa = bolsas.findById(bolsasPorNome.get("entrega")).orElseThrow();
+            BolsaJpaEntity bolsa = bolsasJpa.findById(bolsasPorNome.get("entrega")).orElseThrow();
             bolsa.setStatus(StatusBolsa.RESERVADA);
-            requisicao.getItens().get(0).getBolsasAlocadas().add(bolsa);
+            requisicao.getItens().get(0).getIdsBolsasAlocadas().add(bolsa.getId());
             requisicao.setStatus(StatusRequisicao.ALOCADA);
-            bolsas.save(bolsa);
+            bolsasJpa.save(bolsa);
             requisicoes.save(requisicao);
         });
     }

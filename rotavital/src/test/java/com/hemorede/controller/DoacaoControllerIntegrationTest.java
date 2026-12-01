@@ -2,11 +2,11 @@ package com.hemorede.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.security.test.context.support.WithMockUser;
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Doador;
-import com.hemorede.dto.DoacaoRequest;
-import com.hemorede.repository.DoadorRepository;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.captacao.negocio.dominio.Doador;
+import com.hemorede.captacao.apresentacao.DoacaoRequest;
+import com.hemorede.captacao.dados.DoadorRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -101,8 +101,7 @@ class DoacaoControllerIntegrationTest {
                 "Doador de Teste",
                 cpf,
                 TipoSanguineo.O_POS,
-                dataUltimaDoacao,
-                new ArrayList<>()
+                dataUltimaDoacao
         );
         return doadorRepository.save(doador);
     }

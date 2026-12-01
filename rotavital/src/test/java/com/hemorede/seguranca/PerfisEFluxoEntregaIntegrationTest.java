@@ -3,22 +3,22 @@ package com.hemorede.seguranca;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hemorede.algoritmos.DadosSinteticos;
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.Perfil;
-import com.hemorede.domain.enums.StatusBolsa;
-import com.hemorede.expedicao.domain.enums.StatusVeiculo;
-import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
-import com.hemorede.domain.model.Hospital;
-import com.hemorede.expedicao.domain.model.Motorista;
-import com.hemorede.expedicao.domain.model.Veiculo;
-import com.hemorede.dto.NovoUsuarioRequest;
-import com.hemorede.repository.BolsaRepository;
-import com.hemorede.repository.HospitalRepository;
-import com.hemorede.expedicao.infrastructure.repository.MotoristaRepository;
-import com.hemorede.expedicao.infrastructure.repository.VeiculoRepository;
-import com.hemorede.service.AutenticacaoService;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.identidade.negocio.dominio.Perfil;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
+import com.hemorede.expedicao.negocio.dominio.StatusVeiculo;
+import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
+import com.hemorede.expedicao.negocio.dominio.Motorista;
+import com.hemorede.expedicao.negocio.dominio.Veiculo;
+import com.hemorede.identidade.negocio.aplicacao.NovoUsuarioRequest;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.requisicao.dados.HospitalRepository;
+import com.hemorede.expedicao.dados.MotoristaRepository;
+import com.hemorede.expedicao.dados.VeiculoRepository;
+import com.hemorede.identidade.negocio.aplicacao.AutenticacaoService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,9 +65,9 @@ class PerfisEFluxoEntregaIntegrationTest {
     @BeforeAll
     void preparar() {
         norte = hospitais.save(new Hospital(null, "Hospital Norte", "10.000.000/0001-01", "Recife", -8.0123, -34.8912,
-                DadosSinteticos.N1_HOSPITAL_NORTE, null, null));
+                DadosSinteticos.N1_HOSPITAL_NORTE, null));
         Hospital sul = hospitais.save(new Hospital(null, "Hospital Sul", "20.000.000/0001-02", "Recife", -8.1234, -34.9123,
-                DadosSinteticos.N2_HOSPITAL_SUL, null, null));
+                DadosSinteticos.N2_HOSPITAL_SUL, null));
         refrigerado = veiculos.save(new Veiculo(null, "TST-0001", TipoRefrigeracao.REFRIGERADO_2_6, 100, StatusVeiculo.DISPONIVEL));
         motoristas.save(new Motorista(null, "Motorista Teste", "99999999999", "(81) 90000-0000"));
         for (int i = 0; i < 3; i++) {

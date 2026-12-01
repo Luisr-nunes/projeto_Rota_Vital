@@ -16,6 +16,7 @@ import java.util.concurrent.Future;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.hemorede.telemetria.negocio.aplicacao.AgregadorTelemetria;
 /**
  * Teste de condição de corrida e regras de alerta 2–6 °C no agregador de telemetria (PI2-169).
  * Verifica que N threads gravando leituras simultaneamente não perdem contagem
