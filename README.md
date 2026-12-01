@@ -272,7 +272,7 @@ Ciclo de TDD visível no histórico (vermelho → verde → refatoração): os c
 - alguém fora do Estoque usa o domínio ou as tabelas do Estoque, em vez dos casos de uso públicos;
 - aparece uma dependência nova entre contextos que não passa por `negocio.aplicacao`.
 
-Também rodam [`ArquiteturaEstoqueTest`](rotavital/src/test/java/com/hemorede/estoque/ArquiteturaEstoqueTest.java) (camadas do Estoque) e [`ControllerSemRepositorioTest`](rotavital/src/test/java/com/hemorede/arquitetura/ControllerSemRepositorioTest.java) (nenhum controller recebe repositório).
+Também rodam [`ArquiteturaEstoqueTest`](rotavital/src/test/java/com/hemorede/estoque/ArquiteturaEstoqueTest.java) (camadas do Estoque) e [`ControllerSemRepositorioTest`](rotavital/src/test/java/com/hemorede/arquitetura/ControllerSemRepositorioTest.java). Este último confere por reflexão, nas classes compiladas, que nenhum controller recebe repositório e que nenhuma classe de `negocio.dominio` usa Spring, web (Servlet, JAX-RS, Jackson) ou JPA/Hibernate em anotações, campos, assinaturas ou herança. Assim, ele também pega um nome qualificado escrito sem import. JPA e Jackson só são tolerados nos contextos da dívida do ADR 0002 (Captação, Requisição, Expedição e Identidade).
 
 ### Diferenças em relação ao plano da Parte 2 (C.3)
 
