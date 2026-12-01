@@ -11,8 +11,7 @@ import java.time.LocalDate;
 /**
  * Forma de gravar a {@code Bolsa} no banco (ADR 0004). O comportamento fica em
  * {@code estoque.negocio.dominio.Bolsa}; esta classe só descreve a tabela e é convertida por {@link BolsaMapper}.
- * <p>Ainda é serializada em JSON pela requisição ({@code ItemRequisicao.bolsasAlocadas}), por isso mantém os
- * mesmos getters de antes.</p>
+ * <p>Nenhum outro contexto usa esta classe: a Requisição guarda só os ids e recebe o {@code BolsaResumo}.</p>
  */
 // proxies lazy do Hibernate serializados em JSON sem os campos internos
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})

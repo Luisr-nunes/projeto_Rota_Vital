@@ -1,6 +1,6 @@
-import com.hemorede.algoritmos.FilaFEFO;
+import com.hemorede.estoque.negocio.dominio.FilaFEFO;
 import com.hemorede.algoritmos.ListaFEFO;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
