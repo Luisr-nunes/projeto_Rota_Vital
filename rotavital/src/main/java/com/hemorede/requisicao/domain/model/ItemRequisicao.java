@@ -2,7 +2,7 @@ package com.hemorede.requisicao.domain.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.dados.BolsaJpaEntity;
 import com.hemorede.domain.enums.TipoSanguineo;
 import jakarta.persistence.*;
 
@@ -33,19 +33,21 @@ public class ItemRequisicao {
     @Column(nullable = false)
     private Integer quantidade;
 
+    // Transitório: a requisição ainda aponta direto para a entidade JPA da bolsa; a migração do contexto
+    // Requisição troca isto por uma lista de ids (ver ReferenciasDeBolsa).
     @ManyToMany
     @JoinTable(
             name = "item_requisicao_bolsa",
             joinColumns = @JoinColumn(name = "item_requisicao_id"),
             inverseJoinColumns = @JoinColumn(name = "bolsa_id")
     )
-    private List<Bolsa> bolsasAlocadas = new ArrayList<>();
+    private List<BolsaJpaEntity> bolsasAlocadas = new ArrayList<>();
 
     public ItemRequisicao() {
     }
 
     public ItemRequisicao(Long id, Requisicao requisicao, HemoComponente hemoComponente,
-                           TipoSanguineo tipoSanguineo, Integer quantidade, List<Bolsa> bolsasAlocadas) {
+                           TipoSanguineo tipoSanguineo, Integer quantidade, List<BolsaJpaEntity> bolsasAlocadas) {
         this.id = id;
         this.requisicao = requisicao;
         this.hemoComponente = hemoComponente;
@@ -98,11 +100,11 @@ public class ItemRequisicao {
         this.quantidade = quantidade;
     }
 
-    public List<Bolsa> getBolsasAlocadas() {
+    public List<BolsaJpaEntity> getBolsasAlocadas() {
         return bolsasAlocadas;
     }
 
-    public void setBolsasAlocadas(List<Bolsa> bolsasAlocadas) {
+    public void setBolsasAlocadas(List<BolsaJpaEntity> bolsasAlocadas) {
         this.bolsasAlocadas = bolsasAlocadas;
     }
 }

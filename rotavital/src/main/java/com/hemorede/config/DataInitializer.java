@@ -3,24 +3,24 @@ package com.hemorede.config;
 import com.hemorede.algoritmos.DadosSinteticos;
 import com.hemorede.domain.enums.HemoComponente;
 import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.enums.StatusBolsa;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.requisicao.domain.enums.StatusRequisicao;
 import com.hemorede.expedicao.domain.enums.StatusRota;
 import com.hemorede.expedicao.domain.enums.StatusVeiculo;
 import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
 import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.domain.model.Doador;
-import com.hemorede.domain.model.Estoque;
+import com.hemorede.estoque.negocio.dominio.Estoque;
 import com.hemorede.domain.model.Hospital;
 import com.hemorede.requisicao.domain.model.ItemRequisicao;
 import com.hemorede.expedicao.domain.model.Motorista;
 import com.hemorede.requisicao.domain.model.Requisicao;
 import com.hemorede.expedicao.domain.model.Rota;
 import com.hemorede.expedicao.domain.model.Veiculo;
-import com.hemorede.repository.BolsaRepository;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.repository.DoadorRepository;
-import com.hemorede.repository.EstoqueRepository;
+import com.hemorede.estoque.negocio.dominio.EstoqueRepository;
 import com.hemorede.repository.HospitalRepository;
 import com.hemorede.expedicao.infrastructure.repository.MotoristaRepository;
 import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
@@ -98,7 +98,7 @@ public class DataInitializer implements CommandLineRunner {
         Hospital h5 = hospitalRepository.save(new Hospital(null, "Hospital Central de Emergência II", "55.555.555/0001-55", "Área Central, Recife - PE", -8.0611, -34.8811, DadosSinteticos.N5_HOSPITAL_CENTRAL_II, null, null));
 
         // 2. Estoque Central
-        Estoque estoqueCentral = estoqueRepository.save(new Estoque(null, h5, 1000, new ArrayList<>()));
+        Estoque estoqueCentral = estoqueRepository.save(Estoque.novo(h5.getId(), 1000));
 
         // 3. Doador Sintético Padrão
         Doador doador = doadorRepository.save(new Doador(null, "Doador Sintético Central", "000.111.222-33", TipoSanguineo.O_POS, LocalDate.now().minusMonths(4), new ArrayList<>()));
@@ -118,8 +118,8 @@ public class DataInitializer implements CommandLineRunner {
                     .dataColeta(b.getDataColeta())
                     .dataValidade(b.getDataValidade())
                     .status(StatusBolsa.DISPONIVEL)
-                    .doador(doador)
-                    .estoque(estoqueCentral)
+                    .doadorId(doador.getId())
+                    .estoqueId(estoqueCentral.getId())
                     .build();
             bolsaRepository.save(nova);
         }

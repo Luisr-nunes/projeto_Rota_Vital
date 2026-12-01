@@ -2,15 +2,15 @@ package com.hemorede.service;
 
 import com.hemorede.algoritmos.DadosSinteticos;
 import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.enums.StatusBolsa;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.requisicao.domain.enums.StatusRequisicao;
 import com.hemorede.expedicao.domain.enums.StatusRota;
 import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.requisicao.domain.model.Requisicao;
 import com.hemorede.expedicao.domain.model.Rota;
 import com.hemorede.indicadores.DadosIndicadoresSinteticos;
-import com.hemorede.repository.BolsaRepository;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

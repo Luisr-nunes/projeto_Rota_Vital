@@ -2,9 +2,9 @@ package com.hemorede.estruturas;
 
 import com.hemorede.domain.enums.HemoComponente;
 import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.enums.StatusBolsa;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.requisicao.domain.model.Requisicao;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

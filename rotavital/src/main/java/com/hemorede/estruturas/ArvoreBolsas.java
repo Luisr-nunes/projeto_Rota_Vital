@@ -1,6 +1,6 @@
 package com.hemorede.estruturas;
 
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 
 import java.util.ArrayList;
 import java.util.List;

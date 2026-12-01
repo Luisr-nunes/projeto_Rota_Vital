@@ -1,7 +1,7 @@
 package com.hemorede.requisicao.application.service;
 
-import com.hemorede.estoque.api.ReservaEstoque;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.dados.ReferenciasDeBolsa;
+import com.hemorede.estoque.negocio.aplicacao.ReservaEstoque;
 import com.hemorede.expedicao.application.service.RoteirizacaoService;
 import com.hemorede.expedicao.domain.algorithm.GrafoRotas;
 import com.hemorede.requisicao.application.dto.AlocacaoResponse;
@@ -23,13 +23,16 @@ public class AlocacaoService {
     private final RequisicaoRepository requisicaoRepository;
     private final RoteirizacaoService roteirizacaoService;
     private final ReservaEstoque reservaEstoque;
+    private final ReferenciasDeBolsa referenciasDeBolsa;
 
     public AlocacaoService(RequisicaoRepository requisicaoRepository,
                            RoteirizacaoService roteirizacaoService,
-                           ReservaEstoque reservaEstoque) {
+                           ReservaEstoque reservaEstoque,
+                           ReferenciasDeBolsa referenciasDeBolsa) {
         this.requisicaoRepository = requisicaoRepository;
         this.roteirizacaoService = roteirizacaoService;
         this.reservaEstoque = reservaEstoque;
+        this.referenciasDeBolsa = referenciasDeBolsa;
     }
 
     @Transactional
@@ -71,8 +74,8 @@ public class AlocacaoService {
         }
         int quantidadeRestante = item.getQuantidade() - item.getBolsasAlocadas().size();
         if (quantidadeRestante > 0) {
-            item.getBolsasAlocadas().addAll(reservaEstoque.reservar(
-                    item.getHemoComponente(), item.getTipoSanguineo(), quantidadeRestante));
+            item.getBolsasAlocadas().addAll(referenciasDeBolsa.de(reservaEstoque.reservar(
+                    item.getHemoComponente(), item.getTipoSanguineo(), quantidadeRestante)));
         }
     }
 }

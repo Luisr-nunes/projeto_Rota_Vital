@@ -2,19 +2,19 @@ package com.hemorede.service;
 
 import com.hemorede.domain.enums.HemoComponente;
 import com.hemorede.domain.enums.Sexo;
-import com.hemorede.domain.enums.StatusBolsa;
 import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
 import com.hemorede.domain.model.Doador;
 import com.hemorede.domain.regras.RegraElegibilidadeDoador;
-import com.hemorede.domain.regras.RegraValidadeBolsa;
-import com.hemorede.exception.DadosBolsaInvalidosException;
+import com.hemorede.estoque.negocio.aplicacao.RegistrarBolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
+import com.hemorede.estoque.negocio.dominio.BolsaColetada;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.exception.DoacaoForaDoIntervaloException;
 import com.hemorede.exception.DoadorInaptoException;
 import com.hemorede.exception.DoadorInativoException;
 import com.hemorede.exception.IncompatibilidadeSanguineaException;
 import com.hemorede.exception.TransicaoStatusInvalidaException;
-import com.hemorede.repository.BolsaRepository;
 import com.hemorede.repository.DoadorRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -26,19 +26,22 @@ import java.util.List;
 
 /**
  * HU01 - Registro de doação.
- * RN-03 (validade da bolsa) e RN-04 (elegibilidade do doador: ativo, intervalo 60/90 dias por sexo,
- * idade, peso e frequência anual), delegadas a {@link RegraValidadeBolsa} e
- * {@link RegraElegibilidadeDoador}.
+ * RN-03 (validade da bolsa) é do Estoque, que recebe a bolsa por {@link RegistrarBolsa}; RN-04
+ * (elegibilidade do doador: ativo, intervalo 60/90 dias por sexo, idade, peso e frequência anual) fica
+ * em {@link RegraElegibilidadeDoador}.
  */
 @Service
 public class DoacaoService {
 
     private final DoadorRepository doadorRepository;
     private final BolsaRepository bolsaRepository;
+    private final RegistrarBolsa registrarBolsa;
 
-    public DoacaoService(DoadorRepository doadorRepository, BolsaRepository bolsaRepository) {
+    public DoacaoService(DoadorRepository doadorRepository, BolsaRepository bolsaRepository,
+                         RegistrarBolsa registrarBolsa) {
         this.doadorRepository = doadorRepository;
         this.bolsaRepository = bolsaRepository;
+        this.registrarBolsa = registrarBolsa;
     }
 
     @Value("${hemorede.doacao.intervalo-minimo-dias-homem:60}")
@@ -71,10 +74,9 @@ public class DoacaoService {
                                  LocalDate validade) {
         Doador doador = buscarDoador(doadorId);
 
-        List<String> problemasDatas = RegraValidadeBolsa.validarDatas(hemocomponente, dataColeta, validade, LocalDate.now());
-        if (!problemasDatas.isEmpty()) {
-            throw new DadosBolsaInvalidosException(String.join("; ", problemasDatas));
-        }
+        // Falha cedo nas datas (400) antes das regras do doador; o Estoque confere de novo ao registrar.
+        BolsaColetada coleta = new BolsaColetada(doadorId, tipoSanguineo, hemocomponente, dataColeta, validade);
+        coleta.validarDatas(LocalDate.now());
         if (doador.getTipoSanguineo() != null && doador.getTipoSanguineo() != tipoSanguineo) {
             throw new IncompatibilidadeSanguineaException("O tipo da bolsa (" + tipoSanguineo
                     + ") difere do tipo cadastrado do doador " + doador.getId() + " (" + doador.getTipoSanguineo() + ").");
@@ -84,16 +86,7 @@ public class DoacaoService {
         doador.setDataUltimaDoacao(dataColeta);
         doadorRepository.save(doador);
 
-        Bolsa bolsa = Bolsa.builder()
-                .tipoSanguineo(tipoSanguineo)
-                .hemoComponente(hemocomponente)
-                .dataColeta(dataColeta)
-                .dataValidade(validade)
-                .status(StatusBolsa.DISPONIVEL)
-                .doador(doador)
-                .build();
-
-        return bolsaRepository.save(bolsa);
+        return registrarBolsa.registrar(coleta);
     }
 
     /** Situação de elegibilidade do doador em uma data (perfil DOADOR). */
@@ -145,7 +138,7 @@ public class DoacaoService {
         }
         doador.setTipoSanguineo(novoTipo);
         List<Bolsa> disponiveis = bolsas.stream().filter(b -> b.getStatus() == StatusBolsa.DISPONIVEL).toList();
-        disponiveis.forEach(b -> b.setTipoSanguineo(novoTipo));
+        disponiveis.forEach(b -> b.corrigirTipo(novoTipo));
         bolsaRepository.saveAll(disponiveis);
         return doadorRepository.save(doador);
     }

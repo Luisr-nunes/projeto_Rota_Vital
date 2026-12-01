@@ -4,11 +4,11 @@ import com.hemorede.service.TelemetriaService;
 
 import com.hemorede.algoritmos.DadosSinteticos;
 import com.hemorede.expedicao.domain.algorithm.GrafoRotas;
-import com.hemorede.domain.enums.StatusBolsa;
+import com.hemorede.estoque.dados.BolsaJpaEntity;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.requisicao.domain.enums.StatusRequisicao;
 import com.hemorede.expedicao.domain.enums.StatusRota;
 import com.hemorede.expedicao.domain.enums.StatusVeiculo;
-import com.hemorede.domain.model.Bolsa;
 import com.hemorede.domain.model.Hospital;
 import com.hemorede.requisicao.domain.model.ItemRequisicao;
 import com.hemorede.expedicao.domain.model.Motorista;
@@ -120,7 +120,7 @@ public class RastreamentoService {
         veiculoRepository.save(veiculo);
 
         for (ItemRequisicao item : requisicao.getItens()) {
-            for (Bolsa bolsa : item.getBolsasAlocadas()) {
+            for (BolsaJpaEntity bolsa : item.getBolsasAlocadas()) {
                 if (bolsa.getStatus() == StatusBolsa.RESERVADA) {
                     bolsa.setStatus(StatusBolsa.EM_TRANSITO);
                 }

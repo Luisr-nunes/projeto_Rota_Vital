@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hemorede.domain.enums.Sexo;
 import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.estoque.dados.BolsaJpaEntity;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -51,13 +52,13 @@ public class Doador {
 
     @JsonIgnore
     @OneToMany(mappedBy = "doador", cascade = CascadeType.ALL)
-    private List<Bolsa> bolsas = new ArrayList<>();
+    private List<BolsaJpaEntity> bolsas = new ArrayList<>();
 
     public Doador() {
     }
 
     public Doador(Long id, String nome, String cpf, TipoSanguineo tipoSanguineo,
-                  LocalDate dataUltimaDoacao, List<Bolsa> bolsas) {
+                  LocalDate dataUltimaDoacao, List<BolsaJpaEntity> bolsas) {
         this.id = id;
         this.nome = nome;
         this.cpf = cpf;
@@ -114,11 +115,11 @@ public class Doador {
         this.ativo = ativo;
     }
 
-    public List<Bolsa> getBolsas() {
+    public List<BolsaJpaEntity> getBolsas() {
         return bolsas;
     }
 
-    public void setBolsas(List<Bolsa> bolsas) {
+    public void setBolsas(List<BolsaJpaEntity> bolsas) {
         this.bolsas = bolsas;
     }
 

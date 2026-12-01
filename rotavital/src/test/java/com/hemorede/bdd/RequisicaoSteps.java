@@ -2,14 +2,16 @@ package com.hemorede.bdd;
 
 import com.hemorede.domain.enums.HemoComponente;
 import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.enums.StatusBolsa;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.domain.enums.TipoSanguineo;
 import com.hemorede.requisicao.domain.enums.StatusRequisicao;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.domain.model.Hospital;
 import com.hemorede.requisicao.domain.model.ItemRequisicao;
 import com.hemorede.requisicao.domain.model.Requisicao;
-import com.hemorede.repository.BolsaRepository;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.estoque.dados.BolsaJpaEntity;
+import com.hemorede.estoque.dados.BolsaJpaRepository;
 import com.hemorede.repository.HospitalRepository;
 import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
 import io.cucumber.java.Before;
@@ -38,6 +40,7 @@ public class RequisicaoSteps {
     @Autowired private HospitalRepository hospitais;
     @Autowired private RequisicaoRepository requisicoes;
     @Autowired private BolsaRepository bolsas;
+    @Autowired private BolsaJpaRepository bolsasJpa;
     @Autowired private PlatformTransactionManager transactionManager;
 
     private final Map<String, Long> bolsasPorNome = new HashMap<>();
@@ -172,11 +175,11 @@ public class RequisicaoSteps {
         // Fixture do contrato HU06: nao substitui o teste de alocacao da HU08.
         transacao().executeWithoutResult(status -> {
             Requisicao requisicao = requisicoes.findById(requisicaoId).orElseThrow();
-            Bolsa bolsa = bolsas.findById(bolsasPorNome.get("entrega")).orElseThrow();
+            BolsaJpaEntity bolsa = bolsasJpa.findById(bolsasPorNome.get("entrega")).orElseThrow();
             bolsa.setStatus(StatusBolsa.RESERVADA);
             requisicao.getItens().get(0).getBolsasAlocadas().add(bolsa);
             requisicao.setStatus(StatusRequisicao.ALOCADA);
-            bolsas.save(bolsa);
+            bolsasJpa.save(bolsa);
             requisicoes.save(requisicao);
         });
     }

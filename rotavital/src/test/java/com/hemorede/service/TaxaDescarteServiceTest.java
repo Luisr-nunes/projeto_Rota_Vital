@@ -1,11 +1,11 @@
 package com.hemorede.service;
 
 import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.StatusBolsa;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.exception.DiasPrevisaoInvalidoException;
-import com.hemorede.repository.BolsaRepository;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;

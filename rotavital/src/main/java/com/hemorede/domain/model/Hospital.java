@@ -2,6 +2,7 @@ package com.hemorede.domain.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.hemorede.estoque.dados.EstoqueJpaEntity;
 import com.hemorede.requisicao.domain.model.Requisicao;
 import jakarta.persistence.*;
 
@@ -41,7 +42,7 @@ public class Hospital {
 
     @JsonIgnore
     @OneToMany(mappedBy = "hospital", cascade = CascadeType.ALL)
-    private List<Estoque> estoques = new ArrayList<>();
+    private List<EstoqueJpaEntity> estoques = new ArrayList<>();
 
     @JsonIgnore
     @OneToMany(mappedBy = "hospitalSolicitante", cascade = CascadeType.ALL)
@@ -51,7 +52,7 @@ public class Hospital {
     }
 
     public Hospital(Long id, String nome, String cnpj, String endereco, Double latitude, Double longitude,
-                     String codigoNo, List<Estoque> estoques, List<Requisicao> requisicoes) {
+                     String codigoNo, List<EstoqueJpaEntity> estoques, List<Requisicao> requisicoes) {
         this.id = id;
         this.nome = nome;
         this.cnpj = cnpj;
@@ -119,11 +120,11 @@ public class Hospital {
         this.codigoNo = codigoNo;
     }
 
-    public List<Estoque> getEstoques() {
+    public List<EstoqueJpaEntity> getEstoques() {
         return estoques;
     }
 
-    public void setEstoques(List<Estoque> estoques) {
+    public void setEstoques(List<EstoqueJpaEntity> estoques) {
         this.estoques = estoques;
     }
 

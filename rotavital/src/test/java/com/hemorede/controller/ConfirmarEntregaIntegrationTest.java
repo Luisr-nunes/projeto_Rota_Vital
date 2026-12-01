@@ -3,14 +3,15 @@ package com.hemorede.controller;
 import com.hemorede.domain.enums.HemoComponente;
 import org.springframework.security.test.context.support.WithMockUser;
 import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.enums.StatusBolsa;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.requisicao.domain.enums.StatusRequisicao;
 import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.domain.model.Hospital;
 import com.hemorede.requisicao.domain.model.ItemRequisicao;
 import com.hemorede.requisicao.domain.model.Requisicao;
-import com.hemorede.repository.BolsaRepository;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.estoque.dados.ReferenciasDeBolsa;
 import com.hemorede.repository.HospitalRepository;
 import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,6 +50,8 @@ class ConfirmarEntregaIntegrationTest {
     private HospitalRepository hospitalRepository;
     @Autowired
     private BolsaRepository bolsaRepository;
+    @Autowired
+    private ReferenciasDeBolsa referenciasDeBolsa;
     @Autowired
     private RequisicaoRepository requisicaoRepository;
     @Autowired
@@ -132,7 +135,7 @@ class ConfirmarEntregaIntegrationTest {
         item.setHemoComponente(HemoComponente.HEMACIAS);
         item.setTipoSanguineo(TipoSanguineo.A_POS);
         item.setQuantidade(1);
-        item.getBolsasAlocadas().addAll(bolsas);
+        item.getBolsasAlocadas().addAll(referenciasDeBolsa.de(bolsas));
         requisicao.getItens().add(item);
         return requisicao;
     }

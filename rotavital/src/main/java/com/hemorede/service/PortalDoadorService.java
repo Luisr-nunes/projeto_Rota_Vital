@@ -6,7 +6,7 @@ import com.hemorede.dto.DadosDoadorRequest;
 import com.hemorede.dto.DoadorPerfilResponse;
 import com.hemorede.exception.AcessoNegadoRecursoException;
 import com.hemorede.exception.TransicaoStatusInvalidaException;
-import com.hemorede.repository.BolsaRepository;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.repository.DoadorRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

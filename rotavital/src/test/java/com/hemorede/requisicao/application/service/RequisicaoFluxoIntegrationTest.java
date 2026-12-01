@@ -2,15 +2,16 @@ package com.hemorede.requisicao.application.service;
 
 import com.hemorede.domain.enums.HemoComponente;
 import com.hemorede.domain.enums.Prioridade;
-import com.hemorede.domain.enums.StatusBolsa;
+import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.requisicao.domain.enums.StatusRequisicao;
 import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.domain.model.Hospital;
 import com.hemorede.requisicao.domain.model.ItemRequisicao;
 import com.hemorede.requisicao.domain.model.Requisicao;
 import com.hemorede.exception.EstoqueInsuficienteException;
-import com.hemorede.repository.BolsaRepository;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.estoque.dados.BolsaJpaEntity;
 import com.hemorede.repository.HospitalRepository;
 import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -72,7 +73,7 @@ class RequisicaoFluxoIntegrationTest {
         Requisicao aprovada = requisicaoService.aprovar(salva.getId());
 
         assertEquals(StatusRequisicao.APROVADA, aprovada.getStatus());
-        Bolsa alocada = aprovada.getItens().get(0).getBolsasAlocadas().get(0);
+        BolsaJpaEntity alocada = aprovada.getItens().get(0).getBolsasAlocadas().get(0);
         assertEquals(bolsaVenceCedo.getId(), alocada.getId(),
                 "Deveria alocar a bolsa com validade mais próxima (FEFO)");
 

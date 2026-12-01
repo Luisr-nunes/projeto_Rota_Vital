@@ -6,7 +6,7 @@ Os services não reimplementam regra: buscam os dados, chamam a classe abaixo e 
 
 | ID | Regra | Classe | Usada em | Testes |
 |---|---|---|---|---|
-| RN-01 | Compatibilidade ABO/Rh de hemácias (receptor ← doadores) | `TipoSanguineo.compativel` / `doadoresCompativeis` | `AlocacaoService`, `CompatibilidadeSanguineaService` | `MatrizCompatibilidadeTest`, BDD `alocar_bolsa.feature` |
+| RN-01 | Compatibilidade ABO/Rh de hemácias (receptor ← doadores) | `TipoSanguineo.compativel` / `doadoresCompativeis` | `AlocacaoService`, `Estoque.reservar` (agregado) | `MatrizCompatibilidadeTest`, BDD `alocar_bolsa.feature` |
 | RN-02 | FEFO: sai primeiro a bolsa que vence primeiro; empate prefere o tipo idêntico ao pedido (preserva O-) e depois a coleta mais antiga; a saída é auditada (nenhuma bolsa que fica vence antes das que saíram) | `RegraFEFO.comparar` / `respeitaFEFO` | `AlocacaoService.alocar` | `RegraFEFOTest`, `RegrasAplicadasNosServicosTest.Fefo` |
 | RN-03 | Validade: bolsa vencida nunca sai; coleta não pode ser futura; validade depois da coleta e dentro do prazo do componente (hemácias 42 d, plaquetas 5 d, plasma e crio 365 d) | `RegraValidadeBolsa` | `DoacaoService`, `ValidadeService`, `AlocacaoService` | `RegraValidadeBolsaTest` |
 | RN-04 | Elegibilidade do doador: ativo; 16 a 69 anos; 50 kg ou mais; intervalo de 60 dias (masculino) ou 90 dias (feminino); no máximo 4 (masc.) ou 3 (fem.) doações em 12 meses; tipo da bolsa igual ao tipo cadastrado | `RegraElegibilidadeDoador` | `DoacaoService`, `PortalDoadorService` | `RegraElegibilidadeDoadorTest`, `DoacaoServiceTest` |

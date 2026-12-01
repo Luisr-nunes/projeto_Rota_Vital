@@ -1,5 +1,7 @@
 package com.hemorede.algoritmos;
 
+import com.hemorede.estoque.negocio.dominio.FilaFEFO;
+import com.hemorede.estoque.negocio.dominio.IndiceEstoque;
 import com.hemorede.expedicao.domain.algorithm.GrafoRotas;
 
 import java.time.LocalDate;
@@ -22,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import com.hemorede.domain.enums.HemoComponente;
 import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
 import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.exception.EstoqueInsuficienteException;
 
 @DisplayName("Testes Automatizados de AED (Grafo, FEFO e Índice de Estoque)")

@@ -30,6 +30,14 @@ public enum TipoSanguineo {
     }
     
     /**
+     * Este tipo (de uma bolsa) pode ser transfundido em um paciente do tipo {@code receptor}?
+     * É a pergunta da invariante I2 do agregado Estoque; equivale a {@link #compativel}.
+     */
+    public boolean doaPara(TipoSanguineo receptor) {
+        return compativel(this, receptor);
+    }
+
+    /**
      * Lista, em ordem, os tipos sanguíneos doadores compatíveis com um
      * receptor (do mais específico ao mais universal), conforme a matriz
      * ABO/Rh. Usada pela alocação de estoque para buscar bolsas

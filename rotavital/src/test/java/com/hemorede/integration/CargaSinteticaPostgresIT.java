@@ -2,9 +2,9 @@ package com.hemorede.integration;
 
 import com.hemorede.algoritmos.DadosSinteticos;
 import com.hemorede.config.DataInitializer;
-import com.hemorede.repository.BolsaRepository;
+import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.repository.DoadorRepository;
-import com.hemorede.repository.EstoqueRepository;
+import com.hemorede.estoque.negocio.dominio.EstoqueRepository;
 import com.hemorede.repository.HospitalRepository;
 import com.hemorede.expedicao.infrastructure.repository.MotoristaRepository;
 import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
