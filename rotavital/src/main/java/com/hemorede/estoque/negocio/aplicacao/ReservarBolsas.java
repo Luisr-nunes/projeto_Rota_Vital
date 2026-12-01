@@ -29,7 +29,7 @@ public class ReservarBolsas implements ReservaEstoque {
 
     @Override
     @Transactional
-    public List<Bolsa> reservar(HemoComponente componente, TipoSanguineo tipoSolicitado, int quantidade) {
+    public List<BolsaResumo> reservar(HemoComponente componente, TipoSanguineo tipoSolicitado, int quantidade) {
         PedidoDeReserva pedido = PedidoDeReserva.de(componente, tipoSolicitado, quantidade);
 
         Estoque estoque = Estoque.dasBolsas(
@@ -38,6 +38,6 @@ public class ReservarBolsas implements ReservaEstoque {
         List<Bolsa> reservadas = estoque.reservar(pedido, LocalDate.now());
 
         bolsaRepository.saveAll(reservadas);
-        return reservadas;
+        return reservadas.stream().map(BolsaResumo::de).toList();
     }
 }

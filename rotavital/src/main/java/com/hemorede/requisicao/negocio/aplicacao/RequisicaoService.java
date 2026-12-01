@@ -1,8 +1,5 @@
 package com.hemorede.requisicao.negocio.aplicacao;
 
-import com.hemorede.estoque.dados.BolsaJpaEntity;
-import com.hemorede.estoque.dados.ReferenciasDeBolsa;
-import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 import com.hemorede.exception.EstoqueInsuficienteException;
 import com.hemorede.exception.EstoqueCompativelInsuficienteException;
@@ -22,9 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Regra de negócio 8: uma requisição só é aprovada quando todos os seus
@@ -33,35 +28,31 @@ import java.util.Set;
 @Service
 public class RequisicaoService {
 
-    /** Status de bolsa que podem passar a UTILIZADA na entrega. */
-    private static final Set<StatusBolsa> BOLSAS_ENTREGAVEIS =
-            EnumSet.of(StatusBolsa.RESERVADA, StatusBolsa.EM_TRANSITO);
-
     private final RequisicaoRepository requisicaoRepository;
     private final HospitalRepository hospitalRepository;
     private final ReservaEstoque reservaEstoque;
-    private final ReferenciasDeBolsa referenciasDeBolsa;
+    private final BolsasDaRequisicao bolsasDaRequisicao;
     /** Opcional para manter o construtor dos testes unitários; encerra a rota na entrega. */
     private RastreamentoService rastreamentoService;
 
     public RequisicaoService(RequisicaoRepository requisicaoRepository,
                              HospitalRepository hospitalRepository,
                              ReservaEstoque reservaEstoque,
-                             ReferenciasDeBolsa referenciasDeBolsa) {
+                             BolsasDaRequisicao bolsasDaRequisicao) {
         this.requisicaoRepository = requisicaoRepository;
         this.hospitalRepository = hospitalRepository;
         this.reservaEstoque = reservaEstoque;
-        this.referenciasDeBolsa = referenciasDeBolsa;
+        this.bolsasDaRequisicao = bolsasDaRequisicao;
     }
 
     public List<Requisicao> listar() {
-        return requisicaoRepository.findAll();
+        return bolsasDaRequisicao.preencher(requisicaoRepository.findAll());
     }
 
     /** @throws IllegalArgumentException se a requisição não existir (404) */
     public Requisicao buscarPorId(Long id) {
-        return requisicaoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Requisição não encontrada: " + id));
+        return bolsasDaRequisicao.preencher(requisicaoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Requisição não encontrada: " + id)));
     }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -97,7 +88,7 @@ public class RequisicaoService {
         }
         requisicao.setItens(itens);
 
-        return requisicaoRepository.save(requisicao);
+        return bolsasDaRequisicao.preencher(requisicaoRepository.save(requisicao));
     }
 
     @Transactional
@@ -119,14 +110,14 @@ public class RequisicaoService {
         // não é necessário.
         for (ItemRequisicao item : requisicao.getItens()) {
             try {
-                int jaAlocadas = item.getBolsasAlocadas() == null ? 0 : item.getBolsasAlocadas().size();
+                int jaAlocadas = item.getIdsBolsasAlocadas() == null ? 0 : item.getIdsBolsasAlocadas().size();
                 int quantidadeRestante = item.getQuantidade() - jaAlocadas;
                 if (quantidadeRestante > 0) {
-                    if (item.getBolsasAlocadas() == null) {
-                        item.setBolsasAlocadas(new ArrayList<>());
+                    if (item.getIdsBolsasAlocadas() == null) {
+                        item.setIdsBolsasAlocadas(new ArrayList<>());
                     }
-                    item.getBolsasAlocadas().addAll(referenciasDeBolsa.de(reservaEstoque.reservar(
-                            item.getHemoComponente(), item.getTipoSanguineo(), quantidadeRestante)));
+                    reservaEstoque.reservar(item.getHemoComponente(), item.getTipoSanguineo(), quantidadeRestante)
+                            .forEach(bolsa -> item.getIdsBolsasAlocadas().add(bolsa.id()));
                 }
             } catch (NenhumaBolsaCompativelException | EstoqueCompativelInsuficienteException ex) {
                 // Preserva o contrato 422 do endpoint legado /aprovar.
@@ -135,7 +126,7 @@ public class RequisicaoService {
         }
 
         requisicao.setStatus(StatusRequisicao.APROVADA);
-        return requisicaoRepository.save(requisicao);
+        return bolsasDaRequisicao.preencher(requisicaoRepository.save(requisicao));
     }
 
     /**
@@ -157,20 +148,14 @@ public class RequisicaoService {
                     + requisicao.getStatus() + "; só é possível confirmar a entrega de requisição alocada");
         }
 
-        for (ItemRequisicao item : requisicao.getItens()) {
-            for (BolsaJpaEntity bolsa : item.getBolsasAlocadas()) {
-                if (!BOLSAS_ENTREGAVEIS.contains(bolsa.getStatus())) {
-                    throw new TransicaoStatusInvalidaException("Bolsa " + bolsa.getId() + " está "
-                            + bolsa.getStatus() + " e não pode ser entregue");
-                }
-                bolsa.setStatus(StatusBolsa.UTILIZADA);
-            }
-        }
+        // O Estoque confere e muda o status das bolsas (RESERVADA/EM_TRANSITO -> UTILIZADA); se alguma
+        // não puder ser entregue, lança TransicaoStatusInvalidaException e nada muda.
+        bolsasDaRequisicao.confirmarUso(requisicao);
 
         requisicao.setStatus(StatusRequisicao.ENTREGUE);
         if (rastreamentoService != null) {
             rastreamentoService.encerrarRota(requisicao);
         }
-        return requisicaoRepository.save(requisicao);
+        return bolsasDaRequisicao.preencher(requisicaoRepository.save(requisicao));
     }
 }

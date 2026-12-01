@@ -6,15 +6,12 @@ import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.captacao.negocio.dominio.Doador;
 import com.hemorede.captacao.negocio.dominio.RegraElegibilidadeDoador;
 import com.hemorede.estoque.negocio.aplicacao.RegistrarBolsa;
-import com.hemorede.estoque.negocio.dominio.Bolsa;
-import com.hemorede.estoque.negocio.dominio.BolsaColetada;
-import com.hemorede.estoque.negocio.dominio.BolsaRepository;
-import com.hemorede.estoque.negocio.dominio.StatusBolsa;
+import com.hemorede.estoque.negocio.aplicacao.BolsaResumo;
+import com.hemorede.estoque.negocio.aplicacao.BolsasDoDoador;
 import com.hemorede.exception.DoacaoForaDoIntervaloException;
 import com.hemorede.exception.DoadorInaptoException;
 import com.hemorede.exception.DoadorInativoException;
 import com.hemorede.exception.IncompatibilidadeSanguineaException;
-import com.hemorede.exception.TransicaoStatusInvalidaException;
 import com.hemorede.captacao.dados.DoadorRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -34,13 +31,13 @@ import java.util.List;
 public class DoacaoService {
 
     private final DoadorRepository doadorRepository;
-    private final BolsaRepository bolsaRepository;
+    private final BolsasDoDoador bolsasDoDoador;
     private final RegistrarBolsa registrarBolsa;
 
-    public DoacaoService(DoadorRepository doadorRepository, BolsaRepository bolsaRepository,
+    public DoacaoService(DoadorRepository doadorRepository, BolsasDoDoador bolsasDoDoador,
                          RegistrarBolsa registrarBolsa) {
         this.doadorRepository = doadorRepository;
-        this.bolsaRepository = bolsaRepository;
+        this.bolsasDoDoador = bolsasDoDoador;
         this.registrarBolsa = registrarBolsa;
     }
 
@@ -67,7 +64,7 @@ public class DoacaoService {
      * Registra a doação e a bolsa coletada na mesma transação.
      */
     @Transactional
-    public Bolsa registrarDoacao(Long doadorId,
+    public BolsaResumo registrarDoacao(Long doadorId,
                                  TipoSanguineo tipoSanguineo,
                                  HemoComponente hemocomponente,
                                  LocalDate dataColeta,
@@ -75,8 +72,7 @@ public class DoacaoService {
         Doador doador = buscarDoador(doadorId);
 
         // Falha cedo nas datas (400) antes das regras do doador; o Estoque confere de novo ao registrar.
-        BolsaColetada coleta = new BolsaColetada(doadorId, tipoSanguineo, hemocomponente, dataColeta, validade);
-        coleta.validarDatas(LocalDate.now());
+        registrarBolsa.conferirDatas(tipoSanguineo, hemocomponente, dataColeta, validade);
         if (doador.getTipoSanguineo() != null && doador.getTipoSanguineo() != tipoSanguineo) {
             throw new IncompatibilidadeSanguineaException("O tipo da bolsa (" + tipoSanguineo
                     + ") difere do tipo cadastrado do doador " + doador.getId() + " (" + doador.getTipoSanguineo() + ").");
@@ -86,7 +82,7 @@ public class DoacaoService {
         doador.setDataUltimaDoacao(dataColeta);
         doadorRepository.save(doador);
 
-        return registrarBolsa.registrar(coleta);
+        return registrarBolsa.registrar(doadorId, tipoSanguineo, hemocomponente, dataColeta, validade);
     }
 
     /** Situação de elegibilidade do doador em uma data (perfil DOADOR). */
@@ -106,8 +102,8 @@ public class DoacaoService {
         // Limite anual atingido: só volta a doar quando a doação mais antiga que estoura o limite sair da janela de 12 meses.
         int maximo = RegraElegibilidadeDoador.maximoDoacoesPorAno(doador.getSexo());
         if (doador.getId() != null && doacoesNosUltimos12Meses(doador, data) >= maximo) {
-            List<LocalDate> coletas = bolsaRepository.findByDoadorIdOrderByDataColetaDesc(doador.getId()).stream()
-                    .map(Bolsa::getDataColeta)
+            List<LocalDate> coletas = bolsasDoDoador.historico(doador.getId()).stream()
+                    .map(BolsaResumo::dataColeta)
                     .filter(c -> c != null && c.isAfter(data.minusYears(1)))
                     .toList();
             if (coletas.size() >= maximo) {
@@ -129,17 +125,9 @@ public class DoacaoService {
     @Transactional
     public Doador corrigirTipoSanguineo(Long doadorId, TipoSanguineo novoTipo) {
         Doador doador = buscarDoador(doadorId);
-        List<Bolsa> bolsas = bolsaRepository.findByDoadorIdOrderByDataColetaDesc(doadorId);
-        boolean emUso = bolsas.stream().anyMatch(b ->
-                b.getStatus() == StatusBolsa.RESERVADA || b.getStatus() == StatusBolsa.EM_TRANSITO);
-        if (emUso) {
-            throw new TransicaoStatusInvalidaException("O doador " + doadorId
-                    + " tem bolsa reservada ou em trânsito; conclua ou cancele a requisição antes de corrigir o tipo.");
-        }
+        // O Estoque recusa (409) se houver bolsa do doador reservada ou em trânsito e corrige as disponíveis.
+        bolsasDoDoador.corrigirTipo(doadorId, novoTipo);
         doador.setTipoSanguineo(novoTipo);
-        List<Bolsa> disponiveis = bolsas.stream().filter(b -> b.getStatus() == StatusBolsa.DISPONIVEL).toList();
-        disponiveis.forEach(b -> b.corrigirTipo(novoTipo));
-        bolsaRepository.saveAll(disponiveis);
         return doadorRepository.save(doador);
     }
 
@@ -188,6 +176,6 @@ public class DoacaoService {
         if (doador.getId() == null) {
             return 0;
         }
-        return (int) bolsaRepository.countByDoadorIdAndDataColetaAfter(doador.getId(), data.minusYears(1));
+        return (int) bolsasDoDoador.contarColetasDepoisDe(doador.getId(), data.minusYears(1));
     }
 }

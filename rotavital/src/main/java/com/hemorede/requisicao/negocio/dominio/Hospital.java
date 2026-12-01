@@ -2,7 +2,6 @@ package com.hemorede.requisicao.negocio.dominio;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.hemorede.estoque.dados.EstoqueJpaEntity;
 import com.hemorede.requisicao.negocio.dominio.Requisicao;
 import jakarta.persistence.*;
 
@@ -41,10 +40,6 @@ public class Hospital {
     private String codigoNo;
 
     @JsonIgnore
-    @OneToMany(mappedBy = "hospital", cascade = CascadeType.ALL)
-    private List<EstoqueJpaEntity> estoques = new ArrayList<>();
-
-    @JsonIgnore
     @OneToMany(mappedBy = "hospitalSolicitante", cascade = CascadeType.ALL)
     private List<Requisicao> requisicoes = new ArrayList<>();
 
@@ -52,7 +47,7 @@ public class Hospital {
     }
 
     public Hospital(Long id, String nome, String cnpj, String endereco, Double latitude, Double longitude,
-                     String codigoNo, List<EstoqueJpaEntity> estoques, List<Requisicao> requisicoes) {
+                     String codigoNo, List<Requisicao> requisicoes) {
         this.id = id;
         this.nome = nome;
         this.cnpj = cnpj;
@@ -60,7 +55,6 @@ public class Hospital {
         this.latitude = latitude;
         this.longitude = longitude;
         this.codigoNo = codigoNo;
-        this.estoques = estoques != null ? estoques : new ArrayList<>();
         this.requisicoes = requisicoes != null ? requisicoes : new ArrayList<>();
     }
 
@@ -118,14 +112,6 @@ public class Hospital {
 
     public void setCodigoNo(String codigoNo) {
         this.codigoNo = codigoNo;
-    }
-
-    public List<EstoqueJpaEntity> getEstoques() {
-        return estoques;
-    }
-
-    public void setEstoques(List<EstoqueJpaEntity> estoques) {
-        this.estoques = estoques;
     }
 
     public List<Requisicao> getRequisicoes() {

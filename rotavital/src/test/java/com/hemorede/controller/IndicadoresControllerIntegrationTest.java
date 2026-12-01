@@ -79,7 +79,7 @@ class IndicadoresControllerIntegrationTest {
         // 1. Obtém ou cria hospital para atender a Foreign Key da requisição
         Hospital hospital = hospitalRepository.findAll().stream().findFirst().orElseGet(() ->
                 hospitalRepository.save(new Hospital(
-                        null, "Hospital de Teste", "99.999.999/0001-99", "Rua Teste, 100", -8.05, -34.88, "N99", null, null
+                        null, "Hospital de Teste", "99.999.999/0001-99", "Rua Teste, 100", -8.05, -34.88, "N99", null
                 ))
         );
 

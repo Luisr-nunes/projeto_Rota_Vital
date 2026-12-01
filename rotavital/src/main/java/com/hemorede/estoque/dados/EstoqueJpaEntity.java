@@ -2,7 +2,6 @@ package com.hemorede.estoque.dados;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.hemorede.requisicao.negocio.dominio.Hospital;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -19,9 +18,9 @@ public class EstoqueJpaEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "hospital_id", nullable = false)
-    private Hospital hospital;
+    /** Hospital (contexto Requisição) guardado só pelo id: o Estoque não depende da entidade de outro contexto. */
+    @Column(name = "hospital_id", nullable = false)
+    private Long hospitalId;
 
     @Column(nullable = false)
     private Integer capacidadeMaxima;
@@ -33,9 +32,9 @@ public class EstoqueJpaEntity {
     public EstoqueJpaEntity() {
     }
 
-    public EstoqueJpaEntity(Long id, Hospital hospital, Integer capacidadeMaxima, List<BolsaJpaEntity> bolsas) {
+    public EstoqueJpaEntity(Long id, Long hospitalId, Integer capacidadeMaxima, List<BolsaJpaEntity> bolsas) {
         this.id = id;
-        this.hospital = hospital;
+        this.hospitalId = hospitalId;
         this.capacidadeMaxima = capacidadeMaxima;
         this.bolsas = bolsas != null ? bolsas : new ArrayList<>();
     }
@@ -48,12 +47,12 @@ public class EstoqueJpaEntity {
         this.id = id;
     }
 
-    public Hospital getHospital() {
-        return hospital;
+    public Long getHospitalId() {
+        return hospitalId;
     }
 
-    public void setHospital(Hospital hospital) {
-        this.hospital = hospital;
+    public void setHospitalId(Long hospitalId) {
+        this.hospitalId = hospitalId;
     }
 
     public Integer getCapacidadeMaxima() {

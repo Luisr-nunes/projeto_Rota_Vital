@@ -65,9 +65,9 @@ class PerfisEFluxoEntregaIntegrationTest {
     @BeforeAll
     void preparar() {
         norte = hospitais.save(new Hospital(null, "Hospital Norte", "10.000.000/0001-01", "Recife", -8.0123, -34.8912,
-                DadosSinteticos.N1_HOSPITAL_NORTE, null, null));
+                DadosSinteticos.N1_HOSPITAL_NORTE, null));
         Hospital sul = hospitais.save(new Hospital(null, "Hospital Sul", "20.000.000/0001-02", "Recife", -8.1234, -34.9123,
-                DadosSinteticos.N2_HOSPITAL_SUL, null, null));
+                DadosSinteticos.N2_HOSPITAL_SUL, null));
         refrigerado = veiculos.save(new Veiculo(null, "TST-0001", TipoRefrigeracao.REFRIGERADO_2_6, 100, StatusVeiculo.DISPONIVEL));
         motoristas.save(new Motorista(null, "Motorista Teste", "99999999999", "(81) 90000-0000"));
         for (int i = 0; i < 3; i++) {

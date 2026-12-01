@@ -4,8 +4,8 @@ import com.hemorede.telemetria.negocio.aplicacao.TelemetriaService;
 
 import com.hemorede.algoritmos.DadosSinteticos;
 import com.hemorede.expedicao.negocio.dominio.GrafoRotas;
-import com.hemorede.estoque.dados.BolsaJpaEntity;
-import com.hemorede.estoque.negocio.dominio.StatusBolsa;
+import com.hemorede.estoque.negocio.aplicacao.MovimentacaoBolsas;
+import com.hemorede.requisicao.negocio.aplicacao.BolsasDaRequisicao;
 import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 import com.hemorede.expedicao.negocio.dominio.StatusRota;
 import com.hemorede.expedicao.negocio.dominio.StatusVeiculo;
@@ -59,6 +59,7 @@ public class RastreamentoService {
     private final RoteirizacaoService roteirizacaoService;
     private final GrafoRotas grafoRotas;
     private final TelemetriaService telemetriaService;
+    private final MovimentacaoBolsas movimentacaoBolsas;
 
     @Value("${hemorede.rota.velocidade-media-kmh:60}")
     private double velocidadeMediaKmH = 60;
@@ -76,7 +77,8 @@ public class RastreamentoService {
     public RastreamentoService(RequisicaoRepository requisicaoRepository, VeiculoRepository veiculoRepository,
                                MotoristaRepository motoristaRepository, RotaRepository rotaRepository,
                                HospitalRepository hospitalRepository, RoteirizacaoService roteirizacaoService,
-                               GrafoRotas grafoRotas, TelemetriaService telemetriaService) {
+                               GrafoRotas grafoRotas, TelemetriaService telemetriaService,
+                               MovimentacaoBolsas movimentacaoBolsas) {
         this.requisicaoRepository = requisicaoRepository;
         this.veiculoRepository = veiculoRepository;
         this.motoristaRepository = motoristaRepository;
@@ -85,6 +87,7 @@ public class RastreamentoService {
         this.roteirizacaoService = roteirizacaoService;
         this.grafoRotas = grafoRotas;
         this.telemetriaService = telemetriaService;
+        this.movimentacaoBolsas = movimentacaoBolsas;
     }
 
     @Transactional
@@ -119,13 +122,8 @@ public class RastreamentoService {
         veiculo.setStatus(StatusVeiculo.EM_ROTA);
         veiculoRepository.save(veiculo);
 
-        for (ItemRequisicao item : requisicao.getItens()) {
-            for (BolsaJpaEntity bolsa : item.getBolsasAlocadas()) {
-                if (bolsa.getStatus() == StatusBolsa.RESERVADA) {
-                    bolsa.setStatus(StatusBolsa.EM_TRANSITO);
-                }
-            }
-        }
+        // O Estoque passa as bolsas RESERVADA para EM_TRANSITO (caso de uso público do contexto).
+        movimentacaoBolsas.despachar(BolsasDaRequisicao.ids(requisicao));
         requisicao.setRota(rota);
         requisicao.setStatus(StatusRequisicao.EM_ROTA);
         requisicaoRepository.save(requisicao);

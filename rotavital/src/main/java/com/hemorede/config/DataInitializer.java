@@ -91,21 +91,21 @@ public class DataInitializer implements CommandLineRunner {
         log.info("Inicializando dados sintéticos da Hemorrede para demonstração da Entrega 02...");
 
         // 1. Hospitais da malha viária (N1 a N5)
-        Hospital h1 = hospitalRepository.save(new Hospital(null, "Hospital Regional Norte", "11.111.111/0001-11", "Zona Norte, Recife - PE", -8.0123, -34.8912, DadosSinteticos.N1_HOSPITAL_NORTE, null, null));
-        Hospital h2 = hospitalRepository.save(new Hospital(null, "Hospital Metropolitano Sul", "22.222.222/0001-22", "Zona Sul, Recife - PE", -8.1234, -34.9123, DadosSinteticos.N2_HOSPITAL_SUL, null, null));
-        Hospital h3 = hospitalRepository.save(new Hospital(null, "Hospital Esperança Leste", "33.333.333/0001-33", "Zona Leste, Recife - PE", -8.0567, -34.8765, DadosSinteticos.N3_HOSPITAL_LESTE, null, null));
-        Hospital h4 = hospitalRepository.save(new Hospital(null, "Hospital Universitário Oeste", "44.444.444/0001-44", "Zona Oeste, Recife - PE", -8.0432, -34.9456, DadosSinteticos.N4_HOSPITAL_OESTE, null, null));
-        Hospital h5 = hospitalRepository.save(new Hospital(null, "Hospital Central de Emergência II", "55.555.555/0001-55", "Área Central, Recife - PE", -8.0611, -34.8811, DadosSinteticos.N5_HOSPITAL_CENTRAL_II, null, null));
+        Hospital h1 = hospitalRepository.save(new Hospital(null, "Hospital Regional Norte", "11.111.111/0001-11", "Zona Norte, Recife - PE", -8.0123, -34.8912, DadosSinteticos.N1_HOSPITAL_NORTE, null));
+        Hospital h2 = hospitalRepository.save(new Hospital(null, "Hospital Metropolitano Sul", "22.222.222/0001-22", "Zona Sul, Recife - PE", -8.1234, -34.9123, DadosSinteticos.N2_HOSPITAL_SUL, null));
+        Hospital h3 = hospitalRepository.save(new Hospital(null, "Hospital Esperança Leste", "33.333.333/0001-33", "Zona Leste, Recife - PE", -8.0567, -34.8765, DadosSinteticos.N3_HOSPITAL_LESTE, null));
+        Hospital h4 = hospitalRepository.save(new Hospital(null, "Hospital Universitário Oeste", "44.444.444/0001-44", "Zona Oeste, Recife - PE", -8.0432, -34.9456, DadosSinteticos.N4_HOSPITAL_OESTE, null));
+        Hospital h5 = hospitalRepository.save(new Hospital(null, "Hospital Central de Emergência II", "55.555.555/0001-55", "Área Central, Recife - PE", -8.0611, -34.8811, DadosSinteticos.N5_HOSPITAL_CENTRAL_II, null));
 
         // 2. Estoque Central
         Estoque estoqueCentral = estoqueRepository.save(Estoque.novo(h5.getId(), 1000));
 
         // 3. Doador Sintético Padrão
-        Doador doador = doadorRepository.save(new Doador(null, "Doador Sintético Central", "000.111.222-33", TipoSanguineo.O_POS, LocalDate.now().minusMonths(4), new ArrayList<>()));
+        Doador doador = doadorRepository.save(new Doador(null, "Doador Sintético Central", "000.111.222-33", TipoSanguineo.O_POS, LocalDate.now().minusMonths(4)));
 
         // 3.1 Doadores extras para demonstrar a HU01 (doador sem doação anterior e doador inativo)
-        doadorRepository.save(new Doador(null, "Doador Sintético A+", "000.111.222-44", TipoSanguineo.A_POS, null, new ArrayList<>()));
-        Doador doadorInativo = new Doador(null, "Doador Sintético Inativo", "000.111.222-55", TipoSanguineo.B_NEG, null, new ArrayList<>());
+        doadorRepository.save(new Doador(null, "Doador Sintético A+", "000.111.222-44", TipoSanguineo.A_POS, null));
+        Doador doadorInativo = new Doador(null, "Doador Sintético Inativo", "000.111.222-55", TipoSanguineo.B_NEG, null);
         doadorInativo.setAtivo(false);
         doadorRepository.save(doadorInativo);
 

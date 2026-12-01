@@ -2,7 +2,7 @@ package com.hemorede.captacao.apresentacao;
 
 import com.hemorede.captacao.apresentacao.BolsaRegistradaResponse;
 import com.hemorede.captacao.apresentacao.DoacaoRequest;
-import com.hemorede.estoque.negocio.dominio.Bolsa;
+import com.hemorede.estoque.negocio.aplicacao.BolsaResumo;
 import com.hemorede.captacao.negocio.aplicacao.DoacaoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +26,7 @@ public class DoacaoController {
 
     @PostMapping
     public ResponseEntity<BolsaRegistradaResponse> registrar(@Valid @RequestBody DoacaoRequest request) {
-        Bolsa bolsa = doacaoService.registrarDoacao(
+        BolsaResumo bolsa = doacaoService.registrarDoacao(
                 request.doadorId(),
                 request.tipoSanguineo(),
                 request.hemocomponente(),
@@ -36,7 +36,7 @@ public class DoacaoController {
 
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
-                .buildAndExpand(bolsa.getId())
+                .buildAndExpand(bolsa.id())
                 .toUri();
 
         return ResponseEntity.created(location).body(BolsaRegistradaResponse.de(bolsa));

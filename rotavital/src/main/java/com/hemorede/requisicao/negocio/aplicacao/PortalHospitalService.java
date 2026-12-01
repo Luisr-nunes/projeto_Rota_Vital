@@ -27,13 +27,16 @@ public class PortalHospitalService {
     private final HospitalRepository hospitalRepository;
     private final RequisicaoService requisicaoService;
     private final RastreamentoService rastreamentoService;
+    private final BolsasDaRequisicao bolsasDaRequisicao;
 
     public PortalHospitalService(RequisicaoRepository requisicaoRepository, HospitalRepository hospitalRepository,
-                                 RequisicaoService requisicaoService, RastreamentoService rastreamentoService) {
+                                 RequisicaoService requisicaoService, RastreamentoService rastreamentoService,
+                                 BolsasDaRequisicao bolsasDaRequisicao) {
         this.requisicaoRepository = requisicaoRepository;
         this.hospitalRepository = hospitalRepository;
         this.requisicaoService = requisicaoService;
         this.rastreamentoService = rastreamentoService;
+        this.bolsasDaRequisicao = bolsasDaRequisicao;
     }
 
     public Hospital hospital(Long hospitalId) {
@@ -42,7 +45,8 @@ public class PortalHospitalService {
     }
 
     public List<Requisicao> listar(Long hospitalId) {
-        return requisicaoRepository.findByHospitalSolicitanteIdOrderByDataSolicitacaoDesc(hospitalId);
+        return bolsasDaRequisicao.preencher(
+                requisicaoRepository.findByHospitalSolicitanteIdOrderByDataSolicitacaoDesc(hospitalId));
     }
 
     public Requisicao buscar(Long hospitalId, Long requisicaoId) {
@@ -51,7 +55,7 @@ public class PortalHospitalService {
         if (r.getHospitalSolicitante() == null || !Objects.equals(r.getHospitalSolicitante().getId(), hospitalId)) {
             throw new AcessoNegadoRecursoException("Requisição não encontrada: " + requisicaoId);
         }
-        return r;
+        return bolsasDaRequisicao.preencher(r);
     }
 
     @Transactional

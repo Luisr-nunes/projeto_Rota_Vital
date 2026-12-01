@@ -2,7 +2,6 @@ package com.hemorede.estoque.dados;
 
 import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
-import com.hemorede.captacao.negocio.dominio.Doador;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
@@ -11,9 +10,11 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
 
@@ -60,6 +61,16 @@ public class BolsaRepositoryJpa implements BolsaRepository {
     @Override
     public Optional<Bolsa> findById(Long id) {
         return jpa.findById(id).map(BolsaMapper::paraDominio);
+    }
+
+    @Override
+    public List<Bolsa> findAllById(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, BolsaJpaEntity> porId = new HashMap<>();
+        jpa.findAllById(ids).forEach(e -> porId.put(e.getId(), e));
+        return ids.stream().map(porId::get).filter(Objects::nonNull).map(BolsaMapper::paraDominio).toList();
     }
 
     @Override
@@ -124,7 +135,6 @@ public class BolsaRepositoryJpa implements BolsaRepository {
 
     private void copiar(Bolsa bolsa, BolsaJpaEntity entidade) {
         BolsaMapper.copiarParaEntidade(bolsa, entidade,
-                doadorId -> em.getReference(Doador.class, doadorId),
                 estoqueId -> em.getReference(EstoqueJpaEntity.class, estoqueId));
     }
 

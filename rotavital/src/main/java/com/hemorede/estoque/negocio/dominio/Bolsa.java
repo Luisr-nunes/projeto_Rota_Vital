@@ -53,6 +53,27 @@ public final class Bolsa {
         status = StatusBolsa.RESERVADA;
     }
 
+    /** Saída para transporte: só bolsa RESERVADA entra em trânsito. */
+    public void despachar() {
+        if (status != StatusBolsa.RESERVADA) {
+            throw new IllegalStateException("Bolsa " + id + " está " + status + " e não pode ser despachada");
+        }
+        status = StatusBolsa.EM_TRANSITO;
+    }
+
+    /** Uma bolsa só pode ser entregue ao hospital se estiver RESERVADA ou EM_TRANSITO. */
+    public boolean podeSerEntregue() {
+        return status == StatusBolsa.RESERVADA || status == StatusBolsa.EM_TRANSITO;
+    }
+
+    /** Entrega confirmada: a bolsa reservada ou em trânsito passa a UTILIZADA. */
+    public void utilizar() {
+        if (!podeSerEntregue()) {
+            throw new IllegalStateException("Bolsa " + id + " está " + status + " e não pode ser entregue");
+        }
+        status = StatusBolsa.UTILIZADA;
+    }
+
     /** Descarte (por exemplo, por vencimento): só bolsa DISPONIVEL é descartada pelo estoque. */
     public void descartar() {
         exigirDisponivel("descartada");

@@ -68,7 +68,7 @@ public class AutenticacaoService {
         if (doadorRepository.existsByCpf(cpf)) {
             throw new ConflitoCadastroException("Já existe um doador com este CPF.");
         }
-        Doador doador = new Doador(null, req.nome().trim(), cpf, req.tipoSanguineo(), null, new ArrayList<>());
+        Doador doador = new Doador(null, req.nome().trim(), cpf, req.tipoSanguineo(), null);
         doador.setSexo(req.sexo());
         doador.setDataNascimento(req.dataNascimento());
         doador.setPesoKg(req.pesoKg());

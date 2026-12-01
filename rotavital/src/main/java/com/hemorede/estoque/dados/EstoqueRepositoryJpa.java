@@ -1,6 +1,5 @@
 package com.hemorede.estoque.dados;
 
-import com.hemorede.requisicao.negocio.dominio.Hospital;
 import com.hemorede.estoque.negocio.dominio.Estoque;
 import com.hemorede.estoque.negocio.dominio.EstoqueRepository;
 import jakarta.persistence.EntityManager;
@@ -29,7 +28,7 @@ public class EstoqueRepositoryJpa implements EstoqueRepository {
         EstoqueJpaEntity entidade = estoque.getId() == null
                 ? new EstoqueJpaEntity()
                 : jpa.findById(estoque.getId()).orElseGet(EstoqueJpaEntity::new);
-        entidade.setHospital(em.getReference(Hospital.class, estoque.getHospitalId()));
+        entidade.setHospitalId(estoque.getHospitalId());
         entidade.setCapacidadeMaxima(estoque.getCapacidadeMaxima());
         return paraDominio(jpa.save(entidade));
     }
@@ -51,7 +50,7 @@ public class EstoqueRepositoryJpa implements EstoqueRepository {
 
     private static Estoque paraDominio(EstoqueJpaEntity e) {
         return Estoque.reconstituir(e.getId(),
-                e.getHospital() == null ? null : e.getHospital().getId(),
+                e.getHospitalId(),
                 e.getCapacidadeMaxima(),
                 List.of());
     }

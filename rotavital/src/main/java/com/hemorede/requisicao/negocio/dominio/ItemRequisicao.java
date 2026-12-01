@@ -2,7 +2,7 @@ package com.hemorede.requisicao.negocio.dominio;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hemorede.compartilhado.dominio.HemoComponente;
-import com.hemorede.estoque.dados.BolsaJpaEntity;
+import com.hemorede.estoque.negocio.aplicacao.BolsaResumo;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import jakarta.persistence.*;
 
@@ -33,31 +33,38 @@ public class ItemRequisicao {
     @Column(nullable = false)
     private Integer quantidade;
 
-    // Transitório: a requisição ainda aponta direto para a entidade JPA da bolsa; a migração do contexto
-    // Requisição troca isto por uma lista de ids (ver ReferenciasDeBolsa).
-    @ManyToMany
-    @JoinTable(
-            name = "item_requisicao_bolsa",
-            joinColumns = @JoinColumn(name = "item_requisicao_id"),
-            inverseJoinColumns = @JoinColumn(name = "bolsa_id")
-    )
-    private List<BolsaJpaEntity> bolsasAlocadas = new ArrayList<>();
+    /**
+     * Só os ids das bolsas reservadas: a Requisição não guarda referência à entidade do Estoque.
+     * Mesma tabela de ligação de antes ({@code item_requisicao_bolsa}), então o banco não muda.
+     */
+    @JsonIgnore
+    @ElementCollection
+    @CollectionTable(name = "item_requisicao_bolsa", joinColumns = @JoinColumn(name = "item_requisicao_id"))
+    @Column(name = "bolsa_id")
+    private List<Long> idsBolsasAlocadas = new ArrayList<>();
+
+    /**
+     * Projeção para a resposta da API, preenchida pela aplicação a partir do caso de uso público do
+     * Estoque ({@code MovimentacaoBolsas.consultar}). Não é gravada no banco.
+     */
+    @Transient
+    private List<BolsaResumo> bolsasAlocadas;
 
     public ItemRequisicao() {
     }
 
     public ItemRequisicao(Long id, Requisicao requisicao, HemoComponente hemoComponente,
-                           TipoSanguineo tipoSanguineo, Integer quantidade, List<BolsaJpaEntity> bolsasAlocadas) {
+                           TipoSanguineo tipoSanguineo, Integer quantidade, List<Long> idsBolsasAlocadas) {
         this.id = id;
         this.requisicao = requisicao;
         this.hemoComponente = hemoComponente;
         this.tipoSanguineo = tipoSanguineo;
         this.quantidade = quantidade;
-        this.bolsasAlocadas = bolsasAlocadas != null ? bolsasAlocadas : new ArrayList<>();
+        this.idsBolsasAlocadas = idsBolsasAlocadas != null ? idsBolsasAlocadas : new ArrayList<>();
     }
 
     public boolean isTotalmenteAlocado() {
-        return bolsasAlocadas.size() >= quantidade;
+        return idsBolsasAlocadas.size() >= quantidade;
     }
 
     public Long getId() {
@@ -100,11 +107,19 @@ public class ItemRequisicao {
         this.quantidade = quantidade;
     }
 
-    public List<BolsaJpaEntity> getBolsasAlocadas() {
+    public List<Long> getIdsBolsasAlocadas() {
+        return idsBolsasAlocadas;
+    }
+
+    public void setIdsBolsasAlocadas(List<Long> idsBolsasAlocadas) {
+        this.idsBolsasAlocadas = idsBolsasAlocadas;
+    }
+
+    public List<BolsaResumo> getBolsasAlocadas() {
         return bolsasAlocadas;
     }
 
-    public void setBolsasAlocadas(List<BolsaJpaEntity> bolsasAlocadas) {
+    public void setBolsasAlocadas(List<BolsaResumo> bolsasAlocadas) {
         this.bolsasAlocadas = bolsasAlocadas;
     }
 }

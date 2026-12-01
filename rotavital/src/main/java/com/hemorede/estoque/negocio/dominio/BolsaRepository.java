@@ -4,6 +4,7 @@ import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,6 +19,9 @@ public interface BolsaRepository {
     List<Bolsa> saveAll(Iterable<Bolsa> bolsas);
 
     Optional<Bolsa> findById(Long id);
+
+    /** Bolsas com os ids informados, na mesma ordem; ids inexistentes são ignorados. */
+    List<Bolsa> findAllById(Collection<Long> ids);
 
     List<Bolsa> findAll();
 

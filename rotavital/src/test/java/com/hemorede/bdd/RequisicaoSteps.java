@@ -143,8 +143,8 @@ public class RequisicaoSteps {
     public void conferirAssociacao(String nome) {
         transacao().executeWithoutResult(status -> {
             Requisicao requisicao = requisicoes.findById(requisicaoId).orElseThrow();
-            assertTrue(requisicao.getItens().stream().flatMap(i -> i.getBolsasAlocadas().stream())
-                    .anyMatch(b -> b.getId().equals(bolsasPorNome.get(nome))));
+            assertTrue(requisicao.getItens().stream().flatMap(i -> i.getIdsBolsasAlocadas().stream())
+                    .anyMatch(id -> id.equals(bolsasPorNome.get(nome))));
         });
     }
 
@@ -152,7 +152,7 @@ public class RequisicaoSteps {
     public void conferirSemAssociacoes() {
         transacao().executeWithoutResult(status -> assertTrue(
                 requisicoes.findById(requisicaoId).orElseThrow().getItens().stream()
-                        .allMatch(i -> i.getBolsasAlocadas().isEmpty())));
+                        .allMatch(i -> i.getIdsBolsasAlocadas().isEmpty())));
     }
 
     @Entao("a resposta inclui rota e custo")
@@ -177,7 +177,7 @@ public class RequisicaoSteps {
             Requisicao requisicao = requisicoes.findById(requisicaoId).orElseThrow();
             BolsaJpaEntity bolsa = bolsasJpa.findById(bolsasPorNome.get("entrega")).orElseThrow();
             bolsa.setStatus(StatusBolsa.RESERVADA);
-            requisicao.getItens().get(0).getBolsasAlocadas().add(bolsa);
+            requisicao.getItens().get(0).getIdsBolsasAlocadas().add(bolsa.getId());
             requisicao.setStatus(StatusRequisicao.ALOCADA);
             bolsasJpa.save(bolsa);
             requisicoes.save(requisicao);

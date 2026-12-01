@@ -11,7 +11,6 @@ import com.hemorede.requisicao.negocio.dominio.Hospital;
 import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
 import com.hemorede.requisicao.negocio.dominio.Requisicao;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
-import com.hemorede.estoque.dados.ReferenciasDeBolsa;
 import com.hemorede.requisicao.dados.HospitalRepository;
 import com.hemorede.requisicao.dados.RequisicaoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,8 +49,6 @@ class ConfirmarEntregaIntegrationTest {
     private HospitalRepository hospitalRepository;
     @Autowired
     private BolsaRepository bolsaRepository;
-    @Autowired
-    private ReferenciasDeBolsa referenciasDeBolsa;
     @Autowired
     private RequisicaoRepository requisicaoRepository;
     @Autowired
@@ -135,7 +132,7 @@ class ConfirmarEntregaIntegrationTest {
         item.setHemoComponente(HemoComponente.HEMACIAS);
         item.setTipoSanguineo(TipoSanguineo.A_POS);
         item.setQuantidade(1);
-        item.getBolsasAlocadas().addAll(referenciasDeBolsa.de(bolsas));
+        item.getIdsBolsasAlocadas().addAll(bolsas.stream().map(Bolsa::getId).toList());
         requisicao.getItens().add(item);
         return requisicao;
     }

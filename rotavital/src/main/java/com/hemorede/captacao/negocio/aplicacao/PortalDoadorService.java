@@ -6,7 +6,7 @@ import com.hemorede.captacao.apresentacao.DadosDoadorRequest;
 import com.hemorede.captacao.apresentacao.DoadorPerfilResponse;
 import com.hemorede.exception.AcessoNegadoRecursoException;
 import com.hemorede.exception.TransicaoStatusInvalidaException;
-import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.estoque.negocio.aplicacao.BolsasDoDoador;
 import com.hemorede.captacao.dados.DoadorRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,13 +19,13 @@ import java.util.List;
 public class PortalDoadorService {
 
     private final DoadorRepository doadorRepository;
-    private final BolsaRepository bolsaRepository;
+    private final BolsasDoDoador bolsasDoDoador;
     private final DoacaoService doacaoService;
 
-    public PortalDoadorService(DoadorRepository doadorRepository, BolsaRepository bolsaRepository,
+    public PortalDoadorService(DoadorRepository doadorRepository, BolsasDoDoador bolsasDoDoador,
                                DoacaoService doacaoService) {
         this.doadorRepository = doadorRepository;
-        this.bolsaRepository = bolsaRepository;
+        this.bolsasDoDoador = bolsasDoDoador;
         this.doacaoService = doacaoService;
     }
 
@@ -33,8 +33,8 @@ public class PortalDoadorService {
     public DoadorPerfilResponse perfil(Long doadorId) {
         Doador d = doador(doadorId);
         RegraElegibilidadeDoador.Resultado r = doacaoService.elegibilidade(d, LocalDate.now());
-        List<DoadorPerfilResponse.Doacao> doacoes = bolsaRepository.findByDoadorIdOrderByDataColetaDesc(doadorId).stream()
-                .map(b -> new DoadorPerfilResponse.Doacao(b.getId(), b.getDataColeta(), b.getHemoComponente(), b.getStatus()))
+        List<DoadorPerfilResponse.Doacao> doacoes = bolsasDoDoador.historico(doadorId).stream()
+                .map(b -> new DoadorPerfilResponse.Doacao(b.id(), b.dataColeta(), b.hemoComponente(), b.status()))
                 .toList();
         return new DoadorPerfilResponse(d.getId(), d.getNome(), mascarar(d.getCpf()), d.getTipoSanguineo(), d.getSexo(),
                 d.getDataNascimento(), d.getPesoKg(), d.getTelefone(), d.getDataUltimaDoacao(),
@@ -46,7 +46,7 @@ public class PortalDoadorService {
         Doador d = doador(doadorId);
         // o tipo sanguíneo só muda enquanto não há bolsa coletada; depois vale o tipo confirmado na coleta
         if (d.getTipoSanguineo() != req.tipoSanguineo()
-                && !bolsaRepository.findByDoadorIdOrderByDataColetaDesc(doadorId).isEmpty()) {
+                && !bolsasDoDoador.historico(doadorId).isEmpty()) {
             throw new TransicaoStatusInvalidaException(
                     "O tipo sanguíneo já foi confirmado em uma coleta; procure o hemocentro para alterá-lo.");
         }

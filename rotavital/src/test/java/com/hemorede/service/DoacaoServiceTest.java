@@ -2,7 +2,7 @@ package com.hemorede.service;
 
 import com.hemorede.captacao.negocio.dominio.Doador;
 import com.hemorede.exception.DoacaoForaDoIntervaloException;
-import com.hemorede.estoque.negocio.dominio.BolsaRepository;
+import com.hemorede.estoque.negocio.aplicacao.BolsasDoDoador;
 import com.hemorede.estoque.negocio.aplicacao.RegistrarBolsa;
 import com.hemorede.captacao.dados.DoadorRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +32,7 @@ class DoacaoServiceTest {
     @BeforeEach
     void setUp() {
         repository = mock(DoadorRepository.class);
-        service = new DoacaoService(repository, mock(BolsaRepository.class), mock(RegistrarBolsa.class));
+        service = new DoacaoService(repository, mock(BolsasDoDoador.class), mock(RegistrarBolsa.class));
         ReflectionTestUtils.setField(service, "intervaloMinimoDias", INTERVALO);
     }
 

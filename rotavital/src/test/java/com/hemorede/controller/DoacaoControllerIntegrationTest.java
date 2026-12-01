@@ -101,8 +101,7 @@ class DoacaoControllerIntegrationTest {
                 "Doador de Teste",
                 cpf,
                 TipoSanguineo.O_POS,
-                dataUltimaDoacao,
-                new ArrayList<>()
+                dataUltimaDoacao
         );
         return doadorRepository.save(doador);
     }

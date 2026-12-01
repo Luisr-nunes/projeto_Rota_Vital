@@ -1,9 +1,7 @@
 package com.hemorede.requisicao.negocio.aplicacao;
 
-import com.hemorede.estoque.dados.ReferenciasDeBolsa;
 import com.hemorede.estoque.negocio.aplicacao.ReservaEstoque;
 import com.hemorede.expedicao.negocio.aplicacao.RoteirizacaoService;
-import com.hemorede.expedicao.negocio.dominio.GrafoRotas;
 import com.hemorede.requisicao.apresentacao.AlocacaoResponse;
 import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
@@ -23,16 +21,16 @@ public class AlocacaoService {
     private final RequisicaoRepository requisicaoRepository;
     private final RoteirizacaoService roteirizacaoService;
     private final ReservaEstoque reservaEstoque;
-    private final ReferenciasDeBolsa referenciasDeBolsa;
+    private final BolsasDaRequisicao bolsasDaRequisicao;
 
     public AlocacaoService(RequisicaoRepository requisicaoRepository,
                            RoteirizacaoService roteirizacaoService,
                            ReservaEstoque reservaEstoque,
-                           ReferenciasDeBolsa referenciasDeBolsa) {
+                           BolsasDaRequisicao bolsasDaRequisicao) {
         this.requisicaoRepository = requisicaoRepository;
         this.roteirizacaoService = roteirizacaoService;
         this.reservaEstoque = reservaEstoque;
-        this.referenciasDeBolsa = referenciasDeBolsa;
+        this.bolsasDaRequisicao = bolsasDaRequisicao;
     }
 
     @Transactional
@@ -48,17 +46,18 @@ public class AlocacaoService {
         }
 
         // Calcula e salva a rota antes de reservar; o rollback protege o fluxo se faltar estoque.
-        GrafoRotas.ResultadoRota rota = roteirizacaoService.calcularRotaMinima(requisicao);
+        var rota = roteirizacaoService.calcularRotaMinima(requisicao);
         for (ItemRequisicao item : requisicao.getItens()) {
             reservar(item);
         }
 
         requisicao.setStatus(StatusRequisicao.ALOCADA);
         requisicaoRepository.save(requisicao);
+        bolsasDaRequisicao.preencher(requisicao);
         List<AlocacaoResponse.BolsaAlocada> bolsas = requisicao.getItens().stream()
                 .flatMap(item -> item.getBolsasAlocadas().stream())
                 .map(bolsa -> new AlocacaoResponse.BolsaAlocada(
-                        bolsa.getId(), bolsa.getTipoSanguineo(), bolsa.getHemoComponente(), bolsa.getDataValidade()))
+                        bolsa.id(), bolsa.tipoSanguineo(), bolsa.hemoComponente(), bolsa.dataValidade()))
                 .toList();
         return new AlocacaoResponse(requisicao.getId(), requisicao.getStatus(), bolsas,
                 rota.caminho(), rota.custoTotal());
@@ -69,13 +68,13 @@ public class AlocacaoService {
                 || item.getQuantidade() == null || item.getQuantidade() <= 0) {
             throw new IllegalStateException("Item de requisição inválido para alocação");
         }
-        if (item.getBolsasAlocadas() == null) {
-            item.setBolsasAlocadas(new ArrayList<>());
+        if (item.getIdsBolsasAlocadas() == null) {
+            item.setIdsBolsasAlocadas(new ArrayList<>());
         }
-        int quantidadeRestante = item.getQuantidade() - item.getBolsasAlocadas().size();
+        int quantidadeRestante = item.getQuantidade() - item.getIdsBolsasAlocadas().size();
         if (quantidadeRestante > 0) {
-            item.getBolsasAlocadas().addAll(referenciasDeBolsa.de(reservaEstoque.reservar(
-                    item.getHemoComponente(), item.getTipoSanguineo(), quantidadeRestante)));
+            reservaEstoque.reservar(item.getHemoComponente(), item.getTipoSanguineo(), quantidadeRestante)
+                    .forEach(bolsa -> item.getIdsBolsasAlocadas().add(bolsa.id()));
         }
     }
 }

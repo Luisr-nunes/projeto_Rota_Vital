@@ -3,7 +3,6 @@ package com.hemorede.estoque.dados;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
-import com.hemorede.captacao.negocio.dominio.Doador;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import jakarta.persistence.*;
 
@@ -43,9 +42,9 @@ public class BolsaJpaEntity {
     @Column(nullable = false)
     private StatusBolsa status = StatusBolsa.DISPONIVEL;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "doador_id")
-    private Doador doador;
+    /** Doador (contexto Captação) guardado só pelo id: o Estoque não depende da entidade de outro contexto. */
+    @Column(name = "doador_id")
+    private Long doadorId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "estoque_id")
@@ -55,14 +54,14 @@ public class BolsaJpaEntity {
     }
 
     public BolsaJpaEntity(Long id, HemoComponente hemoComponente, TipoSanguineo tipoSanguineo, LocalDate dataColeta,
-                 LocalDate dataValidade, StatusBolsa status, Doador doador, EstoqueJpaEntity estoque) {
+                 LocalDate dataValidade, StatusBolsa status, Long doadorId, EstoqueJpaEntity estoque) {
         this.id = id;
         this.hemoComponente = hemoComponente;
         this.tipoSanguineo = tipoSanguineo;
         this.dataColeta = dataColeta;
         this.dataValidade = dataValidade;
         this.status = status != null ? status : StatusBolsa.DISPONIVEL;
-        this.doador = doador;
+        this.doadorId = doadorId;
         this.estoque = estoque;
     }
 
@@ -122,12 +121,12 @@ public class BolsaJpaEntity {
         this.status = status;
     }
 
-    public Doador getDoador() {
-        return doador;
+    public Long getDoadorId() {
+        return doadorId;
     }
 
-    public void setDoador(Doador doador) {
-        this.doador = doador;
+    public void setDoadorId(Long doadorId) {
+        this.doadorId = doadorId;
     }
 
     public EstoqueJpaEntity getEstoque() {

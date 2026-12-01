@@ -16,7 +16,9 @@ import com.hemorede.exception.IncompatibilidadeSanguineaException;
 import com.hemorede.exception.TransicaoStatusInvalidaException;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.estoque.negocio.aplicacao.RegistrarBolsa;
-import com.hemorede.estoque.dados.ReferenciasDeBolsa;
+import com.hemorede.requisicao.negocio.aplicacao.BolsasDaRequisicao;
+import com.hemorede.estoque.negocio.aplicacao.BolsaResumo;
+import com.hemorede.estoque.negocio.aplicacao.ConsultarBolsasDoDoador;
 import com.hemorede.captacao.dados.DoadorRepository;
 import com.hemorede.requisicao.dados.HospitalRepository;
 import com.hemorede.requisicao.dados.RequisicaoRepository;
@@ -59,7 +61,7 @@ class RegrasAplicadasNosServicosTest {
             req.setItens(List.of(new ItemRequisicao()));
             when(repo.findById(7L)).thenReturn(Optional.of(req));
 
-            RequisicaoService service = new RequisicaoService(repo, mock(HospitalRepository.class), reservaEstoque, mock(ReferenciasDeBolsa.class));
+            RequisicaoService service = new RequisicaoService(repo, mock(HospitalRepository.class), reservaEstoque, mock(BolsasDaRequisicao.class));
 
             assertThrows(TransicaoStatusInvalidaException.class, () -> service.aprovar(7L));
             assertEquals(StatusRequisicao.ENTREGUE, req.getStatus());
@@ -95,10 +97,10 @@ class RegrasAplicadasNosServicosTest {
                     .thenReturn(List.of(oNeg, aPos));
 
             ItemRequisicao item = item(TipoSanguineo.A_POS, 1);
-            List<Bolsa> reservadas = new ReservarBolsas(repo).reservar(
+            List<BolsaResumo> reservadas = new ReservarBolsas(repo).reservar(
                     item.getHemoComponente(), item.getTipoSanguineo(), item.getQuantidade());
 
-            assertEquals(List.of(aPos), reservadas);
+            assertEquals(List.of(aPos.getId()), reservadas.stream().map(BolsaResumo::id).toList());
             assertEquals(StatusBolsa.DISPONIVEL, oNeg.getStatus());
         }
 
@@ -112,10 +114,10 @@ class RegrasAplicadasNosServicosTest {
                     .thenReturn(List.of(aPos, oNeg));
 
             ItemRequisicao item = item(TipoSanguineo.A_POS, 1);
-            List<Bolsa> reservadas = new ReservarBolsas(repo).reservar(
+            List<BolsaResumo> reservadas = new ReservarBolsas(repo).reservar(
                     item.getHemoComponente(), item.getTipoSanguineo(), item.getQuantidade());
 
-            assertEquals(List.of(oNeg), reservadas);
+            assertEquals(List.of(oNeg.getId()), reservadas.stream().map(BolsaResumo::id).toList());
         }
 
         @Test
@@ -129,12 +131,13 @@ class RegrasAplicadasNosServicosTest {
             when(repo.findByHemoComponenteAndStatus(HemoComponente.HEMACIAS, StatusBolsa.DISPONIVEL)).thenReturn(estoque);
 
             ItemRequisicao item = item(TipoSanguineo.O_POS, 3);
-            List<Bolsa> reservadas = new ReservarBolsas(repo).reservar(
+            List<BolsaResumo> reservadas = new ReservarBolsas(repo).reservar(
                     item.getHemoComponente(), item.getTipoSanguineo(), item.getQuantidade());
 
-            LocalDate maisLongaQueSaiu = reservadas.stream().map(Bolsa::getDataValidade)
+            LocalDate maisLongaQueSaiu = reservadas.stream().map(BolsaResumo::dataValidade)
                     .max(LocalDate::compareTo).orElseThrow();
-            estoque.stream().filter(b -> !reservadas.contains(b))
+            List<Long> idsQueSairam = reservadas.stream().map(BolsaResumo::id).toList();
+            estoque.stream().filter(b -> !idsQueSairam.contains(b.getId()))
                     .forEach(b -> assertFalse(b.getDataValidade().isBefore(maisLongaQueSaiu)));
         }
     }
@@ -149,14 +152,14 @@ class RegrasAplicadasNosServicosTest {
             when(doadores.findById(doador.getId())).thenReturn(Optional.of(doador));
             when(bolsas.countByDoadorIdAndDataColetaAfter(any(), any())).thenReturn(doacoesNoAno);
             when(bolsas.save(any())).thenAnswer(inv -> inv.getArgument(0));
-            DoacaoService s = new DoacaoService(doadores, bolsas, new RegistrarBolsa(bolsas));
+            DoacaoService s = new DoacaoService(doadores, new ConsultarBolsasDoDoador(bolsas), new RegistrarBolsa(bolsas));
             ReflectionTestUtils.setField(s, "intervaloMinimoDias", 60);
             ReflectionTestUtils.setField(s, "intervaloMinimoDiasMulher", 90);
             return s;
         }
 
         private Doador doador(Sexo sexo, LocalDate ultima) {
-            Doador d = new Doador(1L, "Teste", "000", TipoSanguineo.O_POS, ultima, new ArrayList<>());
+            Doador d = new Doador(1L, "Teste", "000", TipoSanguineo.O_POS, ultima);
             d.setSexo(sexo);
             d.setDataNascimento(HOJE.minusYears(30));
             d.setPesoKg(70.0);
@@ -176,8 +179,8 @@ class RegrasAplicadasNosServicosTest {
         @DisplayName("Doador com 70 dias: aceito (intervalo de 60 dias)")
         void intervaloMasculino() {
             DoacaoService s = serviceCom(doador(Sexo.MASCULINO, HOJE.minusDays(70)), 1);
-            Bolsa b = s.registrarDoacao(1L, TipoSanguineo.O_POS, HemoComponente.HEMACIAS, HOJE, HOJE.plusDays(35));
-            assertEquals(StatusBolsa.DISPONIVEL, b.getStatus());
+            BolsaResumo b = s.registrarDoacao(1L, TipoSanguineo.O_POS, HemoComponente.HEMACIAS, HOJE, HOJE.plusDays(35));
+            assertEquals("DISPONIVEL", b.status());
         }
 
         @Test
@@ -218,7 +221,7 @@ class RegrasAplicadasNosServicosTest {
                     Bolsa.builder().dataColeta(HOJE.minusDays(100)).build(),
                     Bolsa.builder().dataColeta(HOJE.minusDays(200)).build(),
                     Bolsa.builder().dataColeta(HOJE.minusDays(300)).build()));
-            DoacaoService s = new DoacaoService(doadores, bolsas, new RegistrarBolsa(bolsas));
+            DoacaoService s = new DoacaoService(doadores, new ConsultarBolsasDoDoador(bolsas), new RegistrarBolsa(bolsas));
             ReflectionTestUtils.setField(s, "intervaloMinimoDias", 60);
             ReflectionTestUtils.setField(s, "intervaloMinimoDiasMulher", 90);
 
@@ -240,7 +243,7 @@ class RegrasAplicadasNosServicosTest {
             when(doadores.save(any())).thenAnswer(inv -> inv.getArgument(0));
             when(bolsas.findByDoadorIdOrderByDataColetaDesc(1L)).thenReturn(List.of(disponivel, usada));
 
-            Doador corrigido = new DoacaoService(doadores, bolsas, new RegistrarBolsa(bolsas)).corrigirTipoSanguineo(1L, TipoSanguineo.A_NEG);
+            Doador corrigido = new DoacaoService(doadores, new ConsultarBolsasDoDoador(bolsas), new RegistrarBolsa(bolsas)).corrigirTipoSanguineo(1L, TipoSanguineo.A_NEG);
 
             assertEquals(TipoSanguineo.A_NEG, corrigido.getTipoSanguineo());
             assertEquals(TipoSanguineo.A_NEG, disponivel.getTipoSanguineo());
@@ -258,7 +261,7 @@ class RegrasAplicadasNosServicosTest {
                     Bolsa.builder().id(12L).tipoSanguineo(TipoSanguineo.O_POS).status(StatusBolsa.EM_TRANSITO).build()));
 
             assertThrows(TransicaoStatusInvalidaException.class,
-                    () -> new DoacaoService(doadores, bolsas, new RegistrarBolsa(bolsas)).corrigirTipoSanguineo(1L, TipoSanguineo.A_NEG));
+                    () -> new DoacaoService(doadores, new ConsultarBolsasDoDoador(bolsas), new RegistrarBolsa(bolsas)).corrigirTipoSanguineo(1L, TipoSanguineo.A_NEG));
             assertEquals(TipoSanguineo.O_POS, d.getTipoSanguineo());
             verify(doadores, never()).save(any());
         }

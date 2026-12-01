@@ -11,7 +11,7 @@ import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
 import com.hemorede.requisicao.negocio.dominio.Requisicao;
 import com.hemorede.exception.EstoqueInsuficienteException;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
-import com.hemorede.estoque.dados.BolsaJpaEntity;
+import com.hemorede.estoque.negocio.aplicacao.BolsaResumo;
 import com.hemorede.requisicao.dados.HospitalRepository;
 import com.hemorede.requisicao.dados.RequisicaoRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -74,8 +74,8 @@ class RequisicaoFluxoIntegrationTest {
         Requisicao aprovada = requisicaoService.aprovar(salva.getId());
 
         assertEquals(StatusRequisicao.APROVADA, aprovada.getStatus());
-        BolsaJpaEntity alocada = aprovada.getItens().get(0).getBolsasAlocadas().get(0);
-        assertEquals(bolsaVenceCedo.getId(), alocada.getId(),
+        BolsaResumo alocada = aprovada.getItens().get(0).getBolsasAlocadas().get(0);
+        assertEquals(bolsaVenceCedo.getId(), alocada.id(),
                 "Deveria alocar a bolsa com validade mais próxima (FEFO)");
 
         Bolsa naoAlocada = bolsaRepository.findById(bolsaVenceDepois.getId()).orElseThrow();

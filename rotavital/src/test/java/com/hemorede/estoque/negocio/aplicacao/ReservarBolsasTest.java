@@ -27,13 +27,13 @@ class ReservarBolsasTest {
         when(bolsaRepository.findByHemoComponenteAndStatus(HemoComponente.HEMACIAS, StatusBolsa.DISPONIVEL))
                 .thenReturn(List.of(venceDepois, incompativel, venceAntes));
 
-        List<Bolsa> reservadas = service.reservar(HemoComponente.HEMACIAS, TipoSanguineo.A_POS, 2);
+        List<BolsaResumo> reservadas = service.reservar(HemoComponente.HEMACIAS, TipoSanguineo.A_POS, 2);
 
-        assertEquals(List.of(venceAntes, venceDepois), reservadas);
+        assertEquals(List.of(venceAntes.getId(), venceDepois.getId()), reservadas.stream().map(BolsaResumo::id).toList());
         assertEquals(StatusBolsa.RESERVADA, venceAntes.getStatus());
         assertEquals(StatusBolsa.RESERVADA, venceDepois.getStatus());
         assertEquals(StatusBolsa.DISPONIVEL, incompativel.getStatus());
-        verify(bolsaRepository).saveAll(reservadas);
+        verify(bolsaRepository).saveAll(List.of(venceAntes, venceDepois));
     }
 
     @Test
@@ -46,8 +46,11 @@ class ReservarBolsasTest {
         verify(bolsaRepository, never()).saveAll(anyList());
     }
 
+    private long proximoId;
+
     private Bolsa bolsa(TipoSanguineo tipo, LocalDate validade) {
         return Bolsa.builder()
+                .id(++proximoId)
                 .hemoComponente(HemoComponente.HEMACIAS)
                 .tipoSanguineo(tipo)
                 .dataColeta(LocalDate.now())

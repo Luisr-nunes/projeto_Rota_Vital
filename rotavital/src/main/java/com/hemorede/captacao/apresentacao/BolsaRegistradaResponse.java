@@ -2,8 +2,7 @@ package com.hemorede.captacao.apresentacao;
 
 import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
-import com.hemorede.estoque.negocio.dominio.Bolsa;
-import com.hemorede.estoque.negocio.dominio.StatusBolsa;
+import com.hemorede.estoque.negocio.aplicacao.BolsaResumo;
 
 import java.time.LocalDate;
 
@@ -17,20 +16,20 @@ public record BolsaRegistradaResponse(
         TipoSanguineo tipoSanguineo,
         LocalDate dataColeta,
         LocalDate dataValidade,
-        StatusBolsa status,
+        String status,
         DoadorRef doador) {
 
     public record DoadorRef(Long id) {
     }
 
-    public static BolsaRegistradaResponse de(Bolsa bolsa) {
+    public static BolsaRegistradaResponse de(BolsaResumo bolsa) {
         return new BolsaRegistradaResponse(
-                bolsa.getId(),
-                bolsa.getHemoComponente(),
-                bolsa.getTipoSanguineo(),
-                bolsa.getDataColeta(),
-                bolsa.getDataValidade(),
-                bolsa.getStatus(),
-                bolsa.getDoadorId() == null ? null : new DoadorRef(bolsa.getDoadorId()));
+                bolsa.id(),
+                bolsa.hemoComponente(),
+                bolsa.tipoSanguineo(),
+                bolsa.dataColeta(),
+                bolsa.dataValidade(),
+                bolsa.status(),
+                bolsa.doadorId() == null ? null : new DoadorRef(bolsa.doadorId()));
     }
 }
