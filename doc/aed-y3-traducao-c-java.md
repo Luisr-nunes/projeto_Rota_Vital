@@ -1,20 +1,25 @@
-# Y3 — Tradução comentada C ↔ Java: matriz de compatibilidade ABO/Rh 8×8 (AED U2)
+# Y3 — Tradução comentada C ↔ Java das estruturas da AV2 (AED U2)
 
-Comparação trecho a trecho das duas implementações da matriz de compatibilidade doador × receptor que
-estão no repositório, com foco no que muda entre as linguagens: **memória**, **ponteiros × referências** e
-**structs × classes**. As duas seguem a mesma regra e passam pelos mesmos casos de teste.
+Comparação trecho a trecho das versões em C e em Java das estruturas da AV2: a matriz de compatibilidade ABO/Rh
+8×8 (seções 2 a 6) e a lista FEFO, o índice por hash e o vizinho mais próximo (seção 7). O foco é o que muda
+entre as linguagens: **memória**, **ponteiros × referências** e **structs × classes**. Cada par segue a mesma regra
+e passa pelos mesmos casos de teste.
 
-| Versão | Arquivos | Testes |
-| :--- | :--- | :--- |
-| **C (Y1)** | [`aed/u2/c/matriz_compatibilidade.h`](../aed/u2/c/matriz_compatibilidade.h), [`matriz_compatibilidade.c`](../aed/u2/c/matriz_compatibilidade.c) | [`main.c`](../aed/u2/c/main.c): `make test` (AddressSanitizer + UBSan), `make valgrind` |
-| **Java (Y2)** | [`MatrizCompatibilidade.java`](../rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/MatrizCompatibilidade.java) (`estoque.negocio.dominio`) | [`MatrizCompatibilidadeTest`](../rotavital/src/test/java/com/hemorede/estoque/negocio/dominio/MatrizCompatibilidadeTest.java): `mvn test -Dtest=MatrizCompatibilidadeTest` |
+| Estrutura | C (Y1, PI2-247) | Java (Y2, PI2-248) | Testes C × Java |
+| :--- | :--- | :--- | :--- |
+| Matriz ABO/Rh | [`matriz_compatibilidade.h`](../aed/u2/c/matriz_compatibilidade.h)/[`.c`](../aed/u2/c/matriz_compatibilidade.c) | [`MatrizCompatibilidade`](../rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/MatrizCompatibilidade.java) | [`main.c`](../aed/u2/c/main.c) × [`MatrizCompatibilidadeTest`](../rotavital/src/test/java/com/hemorede/estoque/negocio/dominio/MatrizCompatibilidadeTest.java) |
+| Bolsa | [`bolsa.h`](../aed/u2/c/bolsa.h) | `Bolsa` (`estoque.negocio.dominio`) | — |
+| FEFO | [`lista_fefo.h`](../aed/u2/c/lista_fefo.h)/[`.c`](../aed/u2/c/lista_fefo.c) | [`ListaFEFO`](../rotavital/src/main/java/com/hemorede/algoritmos/ListaFEFO.java) | [`teste_av2.c`](../aed/u2/c/teste_av2.c) × [`EstruturasAV2Test`](../rotavital/src/test/java/com/hemorede/algoritmos/EstruturasAV2Test.java) |
+| Índice por hash | [`tabela_hash.h`](../aed/u2/c/tabela_hash.h)/[`.c`](../aed/u2/c/tabela_hash.c) | [`TabelaHashEstoque`](../rotavital/src/main/java/com/hemorede/algoritmos/TabelaHashEstoque.java) | idem |
+| Vizinho mais próximo | [`vizinho_mais_proximo.h`](../aed/u2/c/vizinho_mais_proximo.h)/[`.c`](../aed/u2/c/vizinho_mais_proximo.c) | [`VizinhoMaisProximo`](../rotavital/src/main/java/com/hemorede/algoritmos/VizinhoMaisProximo.java) | idem |
 
-Regras ABO/Rh, fontes e Big-O: [`aed-u2-compatibilidade.md`](aed-u2-compatibilidade.md). As estruturas do AV2
-(`ListaFEFO`, `TabelaHashEstoque` e `VizinhoMaisProximo`, PI2-248) por enquanto só existem em Java. A seção 7
-mostra como elas ficam em C, a partir dos comentários "Espelho em C" que já estão nas próprias classes.
+Regras ABO/Rh, fontes e Big-O: [`aed-u2-compatibilidade.md`](aed-u2-compatibilidade.md). Como rodar:
+`make test` em `aed/u2/c` (AddressSanitizer + UBSan) e `mvn test -Dtest='MatrizCompatibilidadeTest,EstruturasAV2Test'`
+em `rotavital`.
 
-**Conferido em 01/12/2026:** C com `gcc 15.2 -std=c99 -Wall -Wextra -pedantic`, sem warnings, **145 verificações e
-0 falhas**; Java com **111 casos** do `MatrizCompatibilidadeTest` (84 da matriz e 27 do matching), todos verdes.
+**Conferido em 01/12/2026** com `gcc 15.2 -std=c99 -Wall -Wextra -pedantic`, sem warnings:
+- **Matriz:** o C passou nas **145 verificações**, sem falhas. O `MatrizCompatibilidadeTest` passou nos **111 casos** (84 da matriz e 27 do matching).
+- **AV2:** o C passou nos **11 casos** (29 verificações), sem falhas. O `EstruturasAV2Test` passou nos **11 casos**.
 
 ---
 
@@ -251,7 +256,7 @@ literais ficam numa área só de leitura, daí o `const char *`. No Java, cada c
 
 Como o tamanho é fixo e pequeno, a versão C não precisou de memória dinâmica. Essa é a principal diferença em
 relação às estruturas da U1 (lista, fila, pilha e ABB em [`aed/u1/c`](../aed/u1/c)), que crescem com os dados e
-por isso usam `malloc`/`free`. A seção 7 volta a esse ponto nas estruturas do AV2.
+por isso usam `malloc`/`free`. A seção 7 mostra o que muda quando a estrutura da AV2 passa a usar memória dinâmica.
 
 ---
 
@@ -298,84 +303,161 @@ chaves, e `__VA_ARGS__` para repassar a mensagem ao `printf`. É o "JUnit de bol
 
 ---
 
-## 7. As estruturas do AV2 em C (esboço)
+## 7. As estruturas da AV2: lista FEFO, índice por hash e vizinho mais próximo
 
-As três classes do PI2-248 foram escritas em Java sem coleções do `java.util` por dentro, para que a tradução
-fosse linha a linha, e cada uma documenta o seu "Espelho em C". O esboço abaixo segue esses comentários e as
-convenções da U1. **Ele não está no repositório e não foi compilado:** serve para mostrar onde as diferenças das
-seções 3 e 4 aparecem quando a estrutura cresce com os dados.
+As classes Java do PI2-248 foram escritas sem coleções do `java.util` por dentro, e a versão C do PI2-247 segue a
+mesma estrutura linha a linha: os mesmos nomes, os mesmos laços e o mesmo comentário em cada desempate. Por isso, as
+diferenças abaixo são só de linguagem. Diferente da matriz, aqui as estruturas crescem com os dados, e o C passa
+a usar `malloc`/`free`.
 
-### 7.1 `ListaFEFO` → lista encadeada com `malloc`/`free`
+### 7.1 A bolsa: objeto com `null` × `struct` por valor com sentinelas
+
+```c
+#define SEM_DATA INT_MAX   /* equivale a data null no Java */
+#define SEM_ID   LONG_MAX  /* equivale a id null no Java */
+
+typedef struct {
+    long id;
+    TipoSanguineo tipo;
+    int validade;   /* dia limite de uso; SEM_DATA = sem validade */
+    int coleta;     /* dia da coleta; SEM_DATA = desconhecida */
+} Bolsa;
+```
+
+- **Java:** `Bolsa` é uma entidade do domínio com `Long id`, `LocalDate dataColeta`, `Validade validade`, status e
+  regras (`reservar`, `despachar`, ...). A `ListaFEFO` só lê três campos dela, pelos *getters*.
+- **C:** `bolsa.h` copia **só esses três campos** (mais o tipo, que a tabela usa). As datas viram `int` (número do
+  dia), já que o C não tem `LocalDate`, e comparar dois dias vira comparar dois inteiros (`a < b` no lugar de
+  `isBefore`).
+- **`null` → sentinela.** `int` e `long` não podem ser "nulos". O C usa o **maior valor do tipo** (`INT_MAX`,
+  `LONG_MAX`) para representar "sem valor". Como a ordem é crescente, a sentinela cai sozinha no fim e reproduz a
+  regra "nulos por último" do Java **sem nenhum `if`**. No Java, essa regra precisa de um método genérico à parte
+  (`compararNulosPorUltimo`).
+- **Valor × referência.** Uma `Bolsa` em C é **copiada** a cada atribuição ou chamada (`lista_inserir(l, b)`
+  recebe uma cópia, e o nó guarda outra). No Java, a variável guarda uma referência, e todas as estruturas apontam
+  para o mesmo objeto.
+
+### 7.2 `ListaFEFO`: `new No` × `malloc`, coletor de lixo × `free`
 
 ```c
 typedef struct NoFEFO {
-    Bolsa bolsa;                 /* cópia por valor; no Java o nó guarda uma referência */
-    struct NoFEFO *proximo;      /* auto-referência exige o nome da struct, não só o typedef */
+    Bolsa bolsa;                 /* a bolsa mora DENTRO do nó (cópia) */
+    struct NoFEFO *proximo;      /* auto-referência: usa o nome da struct, o typedef ainda não existe aqui */
 } NoFEFO;
 
 typedef struct { NoFEFO *inicio; int tamanho; } ListaFEFO;
-
-int lista_inserir(ListaFEFO *l, Bolsa b) {
-    NoFEFO *novo = malloc(sizeof *novo);       /* Java: new No(bolsa) */
-    if (novo == NULL) return 0;                /* Java: OutOfMemoryError, não precisa testar */
-    novo->bolsa = b;
-    NoFEFO **p = &l->inicio;                   /* ponteiro para o ponteiro: dispensa o caso "inserir no início" */
-    while (*p != NULL && comparar(&b, &(*p)->bolsa) >= 0) p = &(*p)->proximo;
-    novo->proximo = *p;
-    *p = novo;
-    l->tamanho++;
-    return 1;
+```
+```java
+private static final class No {
+    private final Bolsa bolsa;   // referência para a bolsa, que mora fora do nó
+    private No proximo;
 }
-
-int lista_remover_primeira(ListaFEFO *l, Bolsa *saida) {   /* parâmetro de saída, como em matriz_matching */
-    if (l->inicio == NULL) return 0;
-    NoFEFO *velho = l->inicio;
-    *saida = velho->bolsa;
-    l->inicio = velho->proximo;
-    free(velho);                               /* Java: o nó perde a última referência e o GC recolhe */
-    l->tamanho--;
-    return 1;
-}
-
-void lista_liberar(ListaFEFO *l);              /* obrigatória no C; não existe no Java */
+private No inicio;
+private int tamanho;
 ```
 
-O `NoFEFO **p` é um idioma que não tem tradução direta em Java, porque não existe referência para referência. A
-versão Java precisa de dois ramos (`if (inicio == null || ...)` e o `else` com `atual.proximo`).
+| Trecho | C (`lista_fefo.c`) | Java (`ListaFEFO`) | O que muda |
+| :--- | :--- | :--- | :--- |
+| Criar a lista | `ListaFEFO l; lista_inicializar(&l);` | `new ListaFEFO()` | o C precisa zerar `inicio`/`tamanho` à mão; no Java, os campos começam `null`/`0` |
+| Criar um nó | `NoFEFO *novo = malloc(sizeof *novo); if (novo == NULL) return -1;` | `No novo = new No(bolsa);` | `malloc` pode devolver `NULL`, e o C testa; no Java, falta de memória vira `OutOfMemoryError` |
+| Bolsa sem validade | `if (b.validade == SEM_DATA) return -1;` | `throw new IllegalArgumentException(...)` | em C, o erro é um **código de retorno** (0 ok, -1 erro); em Java, é uma **exceção** |
+| Inserir na posição | `while (atual->proximo != NULL && lista_comparar(&b, &atual->proximo->bolsa) >= 0)` | `while (atual.proximo != null && comparar(bolsa, atual.proximo.bolsa) >= 0)` | o laço é o mesmo; `->` segue o ponteiro, e `&` passa o endereço da bolsa para não copiá-la a cada comparação |
+| Ver a primeira | `const Bolsa *lista_primeira(const ListaFEFO *l)` → `&l->inicio->bolsa` | `Bolsa primeira()` → `inicio.bolsa` | o C devolve um ponteiro **para dentro do nó**, que só vale até a próxima remoção (o `.h` avisa); a referência Java continua válida |
+| Tirar a primeira | `int lista_remover_primeira(ListaFEFO *l, Bolsa *saida)`: copia em `*saida`, faz `free(no)` e devolve 1/0 | `Bolsa removerPrimeira()`: devolve a bolsa ou `null` | o C copia a bolsa **antes** do `free`, porque depois o nó não existe mais; "vazio" vira retorno 0 em vez de `null` |
+| Comparar | `(a > b) - (a < b)` | `a.compareTo(b)` | o idioma do C devolve -1/0/1 sem *overflow* (`a - b` estouraria com `INT_MAX`) |
+| Liberar | `lista_liberar(l)`: `while (lista_remover_primeira(l, NULL)) {}` | não existe | sem ela, todo nó vira vazamento, e o `make valgrind` falha |
 
-### 7.2 `TabelaHashEstoque` → vetor de baldes com encadeamento separado
+O `lista_descartar_vencidas` é igual nos dois lados: como a lista é ordenada, as vencidas estão todas no início. A
+diferença é que, em C, cada descarte é um `free`.
+
+### 7.3 `TabelaHashEstoque`: baldes de ponteiros e uma `struct` dentro da outra
 
 ```c
-#define CAPACIDADE 7
-typedef struct NoHash { TipoSanguineo chave; ListaFEFO fila; struct NoHash *proximo; } NoHash;
-typedef struct { NoHash *baldes[CAPACIDADE]; } TabelaHashEstoque;  /* Java: new NoHash[CAPACIDADE] */
+typedef struct NoHash {
+    TipoSanguineo chave;
+    ListaFEFO fila;              /* a lista FEFO inteira mora DENTRO do nó do balde */
+    struct NoHash *proximo;
+} NoHash;
 
-static int hash(TipoSanguineo t) { return (int)t % CAPACIDADE; }    /* Java: tipo.ordinal() % CAPACIDADE */
+typedef struct { NoHash *baldes[CAPACIDADE_HASH]; } TabelaHashEstoque;   /* 7 ponteiros */
+```
+```java
+private static final class NoHash {
+    private final TipoSanguineo chave;
+    private final ListaFEFO fila = new ListaFEFO();   // outro objeto no heap
+    private NoHash proximo;
+}
+private final NoHash[] baldes = new NoHash[CAPACIDADE];
 ```
 
-Liberar a tabela em C significa percorrer os 7 baldes, liberar cada lista FEFO (todos os nós) e depois cada
-`NoHash`, nessa ordem, porque liberar o `NoHash` antes perderia o ponteiro para a lista. No Java, basta a tabela
-deixar de ser referenciada. O `alocar` usa o `matriz_matching` da seção 2.7, recebendo o ponteiro e o `qtd`.
+- **Composição por valor × por referência.** Em C, `ListaFEFO fila` é um campo embutido: um único `malloc` do
+  `NoHash` já traz a lista junto. Em Java, são dois objetos (o `NoHash` e a `ListaFEFO`) ligados por referência.
+- **A função de hash é idêntica:** `(int)tipo % CAPACIDADE_HASH` × `tipo.ordinal() % CAPACIDADE`. Com 7 baldes, A+ (0)
+  e O- (7) colidem nos dois lados, e o teste "colisão de A+ e O-" existe nas duas versões.
+- **Devolver a lista.** A função `fila()` do C devolve `&no->fila`, um ponteiro para o campo dentro do nó.
+  `tabela_buscar` e `tabela_alocar` trabalham na lista por esse ponteiro. Em Java, `no.fila` já é uma referência.
+- **Tipo inválido, de novo.** Como na matriz (seção 2.1), o C precisa do `tipo_valido()` antes de calcular o balde,
+  porque `(TipoSanguineo)9 % 7` dá um balde válido para um tipo que não existe. Em Java, o único caso é `null`.
+- **`alocar` usa a matriz da seção 2.7.** O C faz `const TipoSanguineo *doadores = matriz_matching(m, receptor, &qtd)`
+  e `for (i = 0; i < qtd; i++)`; o Java faz `for (TipoSanguineo doador : matriz.matching(receptor))`. O par ponteiro +
+  tamanho do C vira um `for-each` sobre a lista no Java. O desempate (`<` estrito, para o tipo idêntico ficar com a
+  bolsa) é o mesmo. A bolsa alocada sai pelo parâmetro de saída `Bolsa *saida`, com retorno 1/0, em vez de
+  `Bolsa`/`null`.
+- **Na liberação, a ordem importa:**
 
-### 7.3 `VizinhoMaisProximo` → vetores locais
+  ```c
+  NoHash *proximo = no->proximo;   /* guarda ANTES do free */
+  lista_liberar(&no->fila);        /* primeiro os nós da lista, que estão em outro lugar do heap */
+  free(no);                        /* depois o nó do balde */
+  no = proximo;
+  ```
+
+  Ler `no->proximo` depois do `free(no)` é *use-after-free* (o AddressSanitizer do `make test` acusa). Liberar o
+  `NoHash` antes da lista perderia o único caminho até os nós dela, e isso vazaria memória. Em Java, basta a tabela
+  deixar de ser referenciada.
+
+### 7.4 `VizinhoMaisProximo`: matriz achatada e retorno duplo
 
 ```c
-double vizinho_mais_proximo(int n, const double dist[n][n], int origem,
-                            const int destinos[], int k, int ordem[]);  /* custo no retorno, ordem por saída */
+double vizinho_calcular(const double *dist, int n, int origem, const int *destinos, int k, int *ordem);
+```
+```java
+public record Rota(int[] ordem, double custo) {}
+public static Rota calcular(double[][] dist, int origem, int[] destinos)
 ```
 
-O `record Rota(int[] ordem, double custo)` do Java vira **retorno + parâmetro de saída**, de novo pelo limite de
-um retorno só. `boolean[] visitado = new boolean[k]` vira `int visitado[k]` (VLA do C99, na pilha) ou `calloc`
-quando k é grande. `Double.POSITIVE_INFINITY` vira `INFINITY` de `<math.h>`.
+- **Matriz.** O Java recebe `double[][]`, um array de arrays em que cada linha é um objeto e sabe o próprio
+  tamanho. O C recebe `const double *dist` com `n` à parte e calcula a posição à mão: `dist[atual * n + j]`
+  ("ordem de linha"). É a mesma conta que o compilador faz para `int compativel[8][8]` (seção 3), só que escrita
+  explicitamente, porque o `n` só é conhecido em tempo de execução.
+- **Dois resultados.** O `record Rota` junta a ordem de visita e o custo num objeto. O C devolve o **custo** no
+  retorno e escreve a **ordem** num vetor que **quem chama** aloca (`int *ordem`, com espaço para `k`). É o mesmo
+  padrão do `int *qtd` da seção 2.7. Um custo `-1` sinaliza falta de memória, o que só funciona porque um custo
+  real nunca é negativo.
+- **Vetor auxiliar.** `boolean[] visitado = new boolean[k]` vira `int *visitado = calloc(k, sizeof *visitado)` (o
+  `calloc` já zera a memória, como o `new` do Java) mais um `free(visitado)` antes do `return`.
+- **O laço guloso é idêntico**, inclusive o `<` estrito, que deixa o empate com o destino que aparece antes. Para
+  "sem aresta", o Java usa `Double.POSITIVE_INFINITY` e o C usa `INFINITY` de `<math.h>` (daí o `-lm` no `makefile`).
+
+### 7.5 Testes da AV2
+
+Os 11 casos do `teste_av2.c` repetem os cenários dos 11 do `EstruturasAV2Test`:
+- 4 de FEFO: ordem por validade, desempate por coleta e id, descarte das vencidas e bolsa sem validade;
+- 1 de colisão no hash;
+- 3 de alocação: a que vence primeiro, empate que preserva o tipo universal, e bolsa vencida ou incompatível ignorada;
+- 3 do vizinho mais próximo: o destino mais perto, empate e lista sem destinos.
+
+O C também roda com AddressSanitizer/UBSan e no Valgrind, que pegam erros de memória que **não existem** em Java:
+vazamento, *use-after-free* e leitura fora do vetor.
 
 ---
 
 ## 8. Revisão
 
-Combinado no ticket: os autores do Y1 (versão C) e do Y2 (versão Java) conferem se a comparação descreve o código
-deles corretamente.
+Combinado no ticket: os autores do Y1 (versão C, PI2-247) e do Y2 (versão Java, PI2-248) conferem se a comparação
+descreve o código deles corretamente.
 
 | Revisor | Parte | Situação |
 | :--- | :--- | :--- |
-| Autor(a) do Y1 (C) | seções 2, 3, 4 e 7 | ⏳ pendente (comentário no PR) |
-| Autor(a) do Y2 (Java) | seções 2, 5, 6 e 7 | ⏳ pendente (comentário no PR) |
+| João Pedro (Y1, C) | seções 2, 3, 4 e 7 | ⏳ pendente (comentário no PR) |
+| Micaella (Y2, Java) | seções 2, 5, 6 e 7 | ⏳ pendente (comentário no PR) |

@@ -7,7 +7,7 @@ específico ao mais universal, O- por último), em C e em Java.
 - Código Java: [`MatrizCompatibilidade`](../../rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/MatrizCompatibilidade.java) — `mvn test -Dtest=MatrizCompatibilidadeTest`
 - Usada na alocação pela raiz [`Estoque`](../../rotavital/src/main/java/com/hemorede/estoque/negocio/dominio/Estoque.java)
 - Regras, fontes e análise de complexidade: [`doc/aed-u2-compatibilidade.md`](../../doc/aed-u2-compatibilidade.md)
-- Tradução comentada C ↔ Java, trecho a trecho (memória, ponteiros × referências, structs × classes): [`doc/aed-y3-traducao-c-java.md`](../../doc/aed-y3-traducao-c-java.md)
+- Tradução comentada C ↔ Java da matriz e das estruturas da AV2, trecho a trecho (memória, ponteiros × referências, structs × classes): [`doc/aed-y3-traducao-c-java.md`](../../doc/aed-y3-traducao-c-java.md)
 
 AV2 — FEFO por inserção ordenada, índice por hash e vizinho mais próximo, em Java sem coleções por
 dentro (a versão C espelha estas classes e os mesmos casos de teste):
