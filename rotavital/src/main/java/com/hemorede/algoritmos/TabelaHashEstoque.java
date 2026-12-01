@@ -1,7 +1,8 @@
 package com.hemorede.algoritmos;
 
 import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
+import com.hemorede.estoque.negocio.dominio.MatrizCompatibilidade;
 
 import java.time.LocalDate;
 

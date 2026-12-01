@@ -1,6 +1,6 @@
 package com.hemorede.algoritmos;
 
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
 
 import java.time.LocalDate;
 
