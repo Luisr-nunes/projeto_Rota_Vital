@@ -1,18 +1,27 @@
-# Matriz de compatibilidade ABO/Rh 8x8 — U2 (AED) — Rota Vital
-#   make          compila o main de teste
-#   make test     compila com AddressSanitizer/UBSan e roda (sai com codigo != 0 se algo falhar)
-#   make run      roda o main de teste
-#   make valgrind roda no valgrind
+# AED — Rota Vital
+#   U2:  matriz de compatibilidade ABO/Rh 8x8 (main.c)
+#   AV2: FEFO por insercao ordenada, indice por hash e vizinho mais proximo (teste_av2.c)
+#
+#   make              compila os dois executaveis de teste (main e teste_av2)
+#   make test         compila com AddressSanitizer/UBSan e roda U2 e AV2 (sai com codigo != 0 se algo falhar)
+#   make test-av2     so os testes da AV2, com AddressSanitizer/UBSan
+#   make run          roda o main da U2
+#   make run-av2      roda os testes da AV2 sem sanitizers
+#   make valgrind     roda U2 e AV2 no valgrind (falha se houver vazamento)
 #   make clean
 
 CC      = gcc
 CFLAGS  = -std=c99 -Wall -Wextra -pedantic -g
 SAN     = -fsanitize=address,undefined -fno-omit-frame-pointer
+LDLIBS  = -lm
 
 LIB = matriz_compatibilidade.c
 HDR = matriz_compatibilidade.h
 
-all: main
+LIB_AV2 = $(LIB) lista_fefo.c tabela_hash.c vizinho_mais_proximo.c
+HDR_AV2 = $(HDR) bolsa.h lista_fefo.h tabela_hash.h vizinho_mais_proximo.h
+
+all: main teste_av2
 
 main: main.c $(LIB) $(HDR)
 	$(CC) $(CFLAGS) -o $@ main.c $(LIB)
@@ -20,16 +29,30 @@ main: main.c $(LIB) $(HDR)
 main_asan: main.c $(LIB) $(HDR)
 	$(CC) $(CFLAGS) $(SAN) -o $@ main.c $(LIB)
 
-test: main_asan
+teste_av2: teste_av2.c $(LIB_AV2) $(HDR_AV2)
+	$(CC) $(CFLAGS) -o $@ teste_av2.c $(LIB_AV2) $(LDLIBS)
+
+teste_av2_asan: teste_av2.c $(LIB_AV2) $(HDR_AV2)
+	$(CC) $(CFLAGS) $(SAN) -o $@ teste_av2.c $(LIB_AV2) $(LDLIBS)
+
+test: main_asan teste_av2_asan
 	./main_asan
+	./teste_av2_asan
+
+test-av2: teste_av2_asan
+	./teste_av2_asan
 
 run: main
 	./main
 
-valgrind: main
+run-av2: teste_av2
+	./teste_av2
+
+valgrind: main teste_av2
 	valgrind --leak-check=full --error-exitcode=1 ./main
+	valgrind --leak-check=full --error-exitcode=1 ./teste_av2
 
 clean:
-	rm -f main main_asan *.exe *.o
+	rm -f main main_asan teste_av2 teste_av2_asan *.exe *.o
 
-.PHONY: all test run valgrind clean
+.PHONY: all test test-av2 run run-av2 valgrind clean

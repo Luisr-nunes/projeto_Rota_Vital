@@ -16,6 +16,14 @@ dentro (a versão C espelha estas classes e os mesmos casos de teste):
 - [`VizinhoMaisProximo`](../../rotavital/src/main/java/com/hemorede/algoritmos/VizinhoMaisProximo.java): rota gulosa O(k²) sobre matriz de distâncias
 - Casos: [`EstruturasAV2Test`](../../rotavital/src/test/java/com/hemorede/algoritmos/EstruturasAV2Test.java) — `mvn test -Dtest=EstruturasAV2Test`
 
+Versão em C da AV2, em [`c/`](c), com os mesmos 11 casos do teste Java:
+
+- [`lista_fefo.c`](c/lista_fefo.c): `NoFEFO` com `malloc`/`free`; mesma ordem (validade, coleta, id) e inserção estável
+- [`tabela_hash.c`](c/tabela_hash.c): `NoHash *baldes[7]`, `h = tipo % 7`; `tabela_alocar` usa o `matriz_matching` da U2
+- [`vizinho_mais_proximo.c`](c/vizinho_mais_proximo.c): matriz `n × n` em ordem de linha, `<` estrito no empate
+- [`bolsa.h`](c/bolsa.h): datas como número de dia; `SEM_DATA`/`SEM_ID` fazem o papel do `null` do Java (ficam por último)
+- Casos: [`teste_av2.c`](c/teste_av2.c) — `make test-av2` (AddressSanitizer/UBSan), `make run-av2`, `make valgrind` (sem vazamentos)
+
 Regra: cada tipo é o conjunto de antígenos {A, B, Rh}; o doador é compatível quando seus antígenos
 estão contidos nos do receptor. A tabela é montada uma vez (O(k²), k = 8) e depois `compativel` e
 `matching` são O(1). Ordem do matching: (1) tipo idêntico; (2) menos receptores atendidos primeiro;
