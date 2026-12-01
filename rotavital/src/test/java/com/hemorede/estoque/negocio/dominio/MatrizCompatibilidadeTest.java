@@ -59,7 +59,7 @@ class MatrizCompatibilidadeTest {
     class Matriz {
 
         @ParameterizedTest(name = "doador {1} -> receptor {0}: compativel = {2}")
-        @MethodSource("com.hemorede.algoritmos.MatrizCompatibilidadeTest#todosOsPares")
+        @MethodSource("com.hemorede.estoque.negocio.dominio.MatrizCompatibilidadeTest#todosOsPares")
         @DisplayName("os 64 pares coincidem com a tabela de referencia")
         void sessentaEQuatroPares(TipoSanguineo receptor, TipoSanguineo doador, boolean esperado) {
             assertEquals(esperado, matriz.compativel(doador, receptor),
