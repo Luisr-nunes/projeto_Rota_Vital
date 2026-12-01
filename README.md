@@ -302,6 +302,23 @@ mvn verify   # + testes *IT com PostgreSQL real (Testcontainers; precisa de Dock
 
 ---
 
+### Uso de IA (Parte 3)
+
+Política PO-CESAR-021, categoria **Condicionado**: a IA pode ser usada desde que o squad revise, teste e assuma cada mudança. Só código e dados sintéticos do Rota Vital passaram pela ferramenta.
+
+| Ferramenta | Finalidade | Como foi validado |
+|---|---|---|
+| Claude (Anthropic) | Reorganizar o código em contextos e camadas (passo 1), isolar o Estoque atrás dos casos de uso públicos e escrever o `ArquiteturaContextosTest` | `mvn clean verify` completo (unitários, H2, Cucumber e PostgreSQL via Testcontainers) na máquina do squad em 01/12, antes do push. O build local revelou 3 problemas, todos corrigidos antes do push: o `EstruturasU1Test` ainda usava a API antiga da `Bolsa`, dois testes de telemetria estavam fora do pacote das classes e um `@MethodSource` apontava para o pacote antigo. Revisão do diff no PR por quem não fez a mudança. |
+| Claude (Anthropic) | Ciclo de TDD do agregado (raiz `Estoque` como único ponto de alteração) | Testes escritos antes do código, em commit separado (vermelho), depois implementação (verde) e refatoração; suíte completa verde. |
+| Claude (Anthropic) | Teste de fumaça pós-deploy (`fumaca.yml`) e versão em `/actuator/info` | `VersaoNoArIntegrationTest` no `mvn test`; execução real do workflow depois do merge na `main` (print em `doc/evidencias/`). |
+| Claude (Anthropic) | Rascunho desta seção e do roteiro da apresentação | Conferidos com o código e o histórico de commits pelo squad. |
+
+Registro detalhado: [`docs/arquitetura/uso-de-ia.md`](docs/arquitetura/uso-de-ia.md).
+
+Roteiro da apresentação de 01/12: [`doc/apresentacao/roteiro-parte3-ddd.md`](doc/apresentacao/roteiro-parte3-ddd.md).
+
+---
+
 ## Desafio de Infra — Container, TDD e Deploy
 
 Entrega da disciplina de Infraestrutura de Software (Unidade 2). As seções abaixo seguem o enunciado do desafio.
