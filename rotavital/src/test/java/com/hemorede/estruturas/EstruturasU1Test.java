@@ -58,7 +58,7 @@ class EstruturasU1Test {
             assertEquals(30L, l.ultima().getId());
 
             assertEquals(HemoComponente.PLASMA, l.buscar(30).getHemoComponente());
-            l.buscar(20).setStatus(StatusBolsa.RESERVADA); // consulta devolve a instância guardada
+            l.buscar(20).reservar(); // consulta devolve a instância guardada
             assertEquals(1, l.contarDisponiveis(TipoSanguineo.O_NEG, HemoComponente.HEMACIAS));
 
             Bolsa removida = l.remover(20); // meio
@@ -78,7 +78,7 @@ class EstruturasU1Test {
         void rejeitaBolsaSemId() {
             ListaEstoque l = new ListaEstoque();
             assertThrows(NullPointerException.class, () -> l.inserir(null));
-            assertThrows(IllegalArgumentException.class, () -> l.inserir(new Bolsa()));
+            assertThrows(IllegalArgumentException.class, () -> l.inserir(Bolsa.builder().build()));
         }
     }
 
