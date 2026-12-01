@@ -5,6 +5,7 @@ import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.exception.DadosBolsaInvalidosException;
 import com.hemorede.exception.EstoqueCompativelInsuficienteException;
 import com.hemorede.exception.NenhumaBolsaCompativelException;
+import com.hemorede.exception.TransicaoStatusInvalidaException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -189,6 +190,86 @@ class EstoqueTest {
             assertEquals(StatusBolsa.DESCARTADA, vencida.getStatus());
             assertEquals(StatusBolsa.DISPONIVEL, valida.getStatus());
             assertEquals(StatusBolsa.RESERVADA, reservadaVencida.getStatus());
+        }
+    }
+
+    @Nested
+    @DisplayName("Movimentação das bolsas pela raiz")
+    class Movimentacao {
+
+        private Bolsa comStatus(long id, StatusBolsa status) {
+            return Bolsa.builder().id(id).tipoSanguineo(O_POS).hemoComponente(HemoComponente.HEMACIAS)
+                    .dataColeta(HOJE.minusDays(10)).dataValidade(HOJE.plusDays(20)).status(status).build();
+        }
+
+        private Bolsa doDoador(long id, long doadorId, StatusBolsa status) {
+            return Bolsa.builder().id(id).doadorId(doadorId).tipoSanguineo(O_POS).hemoComponente(HemoComponente.HEMACIAS)
+                    .dataColeta(HOJE.minusDays(10)).dataValidade(HOJE.plusDays(20)).status(status).build();
+        }
+
+        @Test
+        @DisplayName("despachar leva para EM_TRANSITO só as RESERVADA dos ids pedidos")
+        void despacharSoReservadasDosIds() {
+            Bolsa reservada = comStatus(1, StatusBolsa.RESERVADA);
+            Bolsa outraReservada = comStatus(2, StatusBolsa.RESERVADA);
+            Bolsa disponivel = comStatus(3, StatusBolsa.DISPONIVEL);
+            Estoque estoque = Estoque.dasBolsas(List.of(reservada, outraReservada, disponivel));
+
+            List<Bolsa> despachadas = estoque.despachar(List.of(1L, 3L));
+
+            assertEquals(List.of(reservada), despachadas);
+            assertEquals(StatusBolsa.EM_TRANSITO, reservada.getStatus());
+            assertEquals(StatusBolsa.RESERVADA, outraReservada.getStatus());
+            assertEquals(StatusBolsa.DISPONIVEL, disponivel.getStatus());
+        }
+
+        @Test
+        @DisplayName("confirmar a entrega passa RESERVADA e EM_TRANSITO para UTILIZADA")
+        void confirmarEntrega() {
+            Bolsa reservada = comStatus(1, StatusBolsa.RESERVADA);
+            Bolsa emTransito = comStatus(2, StatusBolsa.EM_TRANSITO);
+
+            Estoque.dasBolsas(List.of(reservada, emTransito)).confirmarEntrega(List.of(1L, 2L));
+
+            assertEquals(StatusBolsa.UTILIZADA, reservada.getStatus());
+            assertEquals(StatusBolsa.UTILIZADA, emTransito.getStatus());
+        }
+
+        @Test
+        @DisplayName("confirmar a entrega é tudo ou nada: com uma bolsa DISPONIVEL, nenhuma muda")
+        void confirmarEntregaTudoOuNada() {
+            Bolsa reservada = comStatus(1, StatusBolsa.RESERVADA);
+            Bolsa disponivel = comStatus(2, StatusBolsa.DISPONIVEL);
+            Estoque estoque = Estoque.dasBolsas(List.of(reservada, disponivel));
+
+            assertThrows(TransicaoStatusInvalidaException.class, () -> estoque.confirmarEntrega(List.of(1L, 2L)));
+            assertEquals(StatusBolsa.RESERVADA, reservada.getStatus());
+            assertEquals(StatusBolsa.DISPONIVEL, disponivel.getStatus());
+        }
+
+        @Test
+        @DisplayName("corrigir o tipo do doador muda só as bolsas DISPONIVEL dele")
+        void corrigirTipoDoDoador() {
+            Bolsa disponivel = doDoador(1, 9, StatusBolsa.DISPONIVEL);
+            Bolsa utilizada = doDoador(2, 9, StatusBolsa.UTILIZADA);
+            Bolsa deOutroDoador = doDoador(3, 8, StatusBolsa.DISPONIVEL);
+
+            Estoque.dasBolsas(List.of(disponivel, utilizada, deOutroDoador)).corrigirTipoDoDoador(9L, A_NEG);
+
+            assertEquals(A_NEG, disponivel.getTipoSanguineo());
+            assertEquals(O_POS, utilizada.getTipoSanguineo());
+            assertEquals(O_POS, deOutroDoador.getTipoSanguineo());
+        }
+
+        @Test
+        @DisplayName("corrigir o tipo é recusado se o doador tem bolsa reservada ou em trânsito")
+        void corrigirTipoComBolsaEmUso() {
+            Bolsa disponivel = doDoador(1, 9, StatusBolsa.DISPONIVEL);
+            Bolsa emTransito = doDoador(2, 9, StatusBolsa.EM_TRANSITO);
+            Estoque estoque = Estoque.dasBolsas(List.of(disponivel, emTransito));
+
+            assertThrows(TransicaoStatusInvalidaException.class, () -> estoque.corrigirTipoDoDoador(9L, A_NEG));
+            assertEquals(O_POS, disponivel.getTipoSanguineo());
         }
     }
 
