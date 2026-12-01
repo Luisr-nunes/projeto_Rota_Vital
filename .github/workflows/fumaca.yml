@@ -1,0 +1,60 @@
+name: Fumaça em produção
+
+# Teste de fumaça depois do deploy (Trabalho U2 · Parte 3, item D).
+# Roda quando o workflow "CI/CD - Rota Vital" termina verde na main, ou seja, depois do merge.
+# O Render publica a versão nova sozinho (Auto-Deploy); aqui esperamos esse commit aparecer em
+# /actuator/info e conferimos que a versão nova responde. Se o deploy falhar (por exemplo, teste
+# vermelho no docker build) ou a aplicação não subir, a versão no ar nunca vira o commit do merge
+# e este job fica vermelho.
+on:
+  workflow_run:
+    workflows: ["CI/CD - Rota Vital"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: fumaca-producao
+  cancel-in-progress: true
+
+jobs:
+  fumaca:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      URL: https://rota-vital-jnmx.onrender.com
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Esperar o Render colocar o commit do merge no ar
+        run: |
+          echo "Esperando a versão $COMMIT em $URL (build com testes + início do container no plano gratuito)"
+          for tentativa in $(seq 1 50); do
+            versao=$(curl -s --max-time 60 "$URL/actuator/info" | jq -r '.app.versao // empty' 2>/dev/null || true)
+            echo "tentativa $tentativa: no ar = ${versao:-sem resposta}"
+            if [ "$versao" = "$COMMIT" ]; then
+              echo "Versão nova no ar."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::Depois de ~25 minutos a versão no ar não é $COMMIT. Veja o deploy no painel do Render."
+          exit 1
+
+      - name: Saúde da aplicação (/actuator/health = UP)
+        run: |
+          status=$(curl -s --max-time 60 "$URL/actuator/health" | jq -r '.status')
+          echo "health: $status"
+          test "$status" = "UP"
+
+      - name: Página de login carrega (HTTP 200)
+        run: |
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$URL/login.html")
+          echo "login.html: $codigo"
+          test "$codigo" = "200"
+
+      - name: API continua protegida (HTTP 401 sem login)
+        run: |
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$URL/api/v1/requisicoes")
+          echo "/api/v1/requisicoes sem token: $codigo"
+          test "$codigo" = "401"

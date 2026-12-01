@@ -36,7 +36,7 @@ import static org.springframework.security.web.util.matcher.AntPathRequestMatche
 /**
  * Autenticação stateless por JWT (HS256) e autorização por perfil.
  * <ul>
- *   <li>Público: páginas estáticas, login, cadastro de doador e /actuator/health.</li>
+ *   <li>Público: páginas estáticas, login, cadastro de doador, /actuator/health e /actuator/info.</li>
  *   <li>/api/hospital/** só HOSPITAL; /api/doador/** só DOADOR; o resto de /api/** só HEMOCENTRO.</li>
  * </ul>
  * O segredo vem de {@code hemorede.jwt.secret} (variável JWT_SECRET). Não há segredo padrão:
@@ -104,6 +104,8 @@ public class SegurancaConfig {
                         .requestMatchers(antMatcher(HttpMethod.POST, "/api/auth/login"),
                                 antMatcher(HttpMethod.POST, "/api/auth/cadastro-doador")).permitAll()
                         .requestMatchers(antMatcher("/actuator/health"), antMatcher("/actuator/health/**")).permitAll()
+                        // nome e commit da versão no ar, para o teste de fumaça da esteira (sem dado sensível)
+                        .requestMatchers(antMatcher("/actuator/info")).permitAll()
                         // Scrape do Prometheus não tem como mandar um JWT. Sem risco: no perfil prod o
                         // endpoint nem existe (fora do management.endpoints.web.exposure.include do
                         // application-prod.yml) e, no ambiente de observabilidade, a porta da API nunca

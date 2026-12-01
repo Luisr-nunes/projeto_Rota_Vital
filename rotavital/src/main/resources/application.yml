@@ -19,6 +19,10 @@ spring:
       path: /h2-console
 
 management:
+  info:
+    env:
+      # publica as propriedades info.* em /actuator/info (desligado por padrão no Spring Boot 3)
+      enabled: true
   endpoints:
     web:
       exposure:
@@ -42,6 +46,9 @@ info:
   app:
     name: ${spring.application.name}
     description: Rota Vital — gestão e distribuição de hemocomponentes
+    # Commit em produção: o Render injeta RENDER_GIT_COMMIT em tempo de execução. O teste de fumaça
+    # da esteira (.github/workflows/fumaca.yml) espera este valor ser o commit do merge.
+    versao: ${RENDER_GIT_COMMIT:local}
 
 hemorede:
   seed:

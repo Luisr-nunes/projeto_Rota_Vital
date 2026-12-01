@@ -345,6 +345,7 @@ merge na main ─> GitHub Actions: mvn verify ──> verde
 - **URL no ar:** https://rota-vital-jnmx.onrender.com
 - **Gates ligados em 20/10:** a `main` é protegida (merge só por pull request, com o check `build-and-test` verde e a branch atualizada); o Render publica só depois do CI verde (Auto-Deploy "After CI Checks Pass"), o que inclui os testes `*IT` com PostgreSQL, e só troca o tráfego quando `/actuator/health` responde 200.
 - **Evidências** (execução vermelha, execução verde, rollback): [`doc/evidencias/`](doc/evidencias/README.md).
+- **Teste de fumaça depois do deploy (Parte 3):** o workflow [`fumaca.yml`](.github/workflows/fumaca.yml) roda quando a CI termina verde na `main`. Ele espera o Render colocar no ar o commit do merge (lido em `/actuator/info`, que mostra o `RENDER_GIT_COMMIT`) e confere que `/actuator/health` responde `UP`, que `/login.html` carrega e que a API sem login responde 401. Se a versão nova não subir em ~25 minutos ou alguma checagem falhar, o job fica vermelho. Também dá para rodar à mão em Actions → Fumaça em produção → Run workflow.
 - **Rollback:** Render → Events → Rollback, ou `git revert <hash>` + push. Passo a passo em [`doc/pipeline-deploy.md`](doc/pipeline-deploy.md).
 
 ### Decisões
