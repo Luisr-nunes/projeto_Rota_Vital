@@ -1,9 +1,9 @@
 package com.hemorede.dto;
 
-import com.hemorede.domain.enums.HemoComponente;
+import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.domain.enums.Sexo;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 
 import java.time.LocalDate;
 import java.util.List;

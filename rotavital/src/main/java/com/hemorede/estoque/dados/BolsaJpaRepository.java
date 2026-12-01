@@ -1,7 +1,7 @@
 package com.hemorede.estoque.dados;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import org.springframework.data.jpa.repository.JpaRepository;
 

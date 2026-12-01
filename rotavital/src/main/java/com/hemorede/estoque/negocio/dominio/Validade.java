@@ -1,6 +1,6 @@
 package com.hemorede.estoque.negocio.dominio;
 
-import com.hemorede.domain.enums.HemoComponente;
+import com.hemorede.compartilhado.dominio.HemoComponente;
 
 import java.time.LocalDate;
 

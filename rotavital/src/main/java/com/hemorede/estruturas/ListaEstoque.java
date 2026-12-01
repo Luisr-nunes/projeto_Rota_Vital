@@ -1,8 +1,8 @@
 package com.hemorede.estruturas;
 
-import com.hemorede.domain.enums.HemoComponente;
+import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 
 import java.util.ArrayList;

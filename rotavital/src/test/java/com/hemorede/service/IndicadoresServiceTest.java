@@ -5,7 +5,7 @@ import com.hemorede.domain.enums.Prioridade;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.requisicao.domain.enums.StatusRequisicao;
 import com.hemorede.expedicao.domain.enums.StatusRota;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.requisicao.domain.model.Requisicao;
 import com.hemorede.expedicao.domain.model.Rota;

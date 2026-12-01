@@ -1,6 +1,6 @@
 package com.hemorede.indicadores;
 
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.exception.ModeloProbabilisticoIndisponivelException;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;

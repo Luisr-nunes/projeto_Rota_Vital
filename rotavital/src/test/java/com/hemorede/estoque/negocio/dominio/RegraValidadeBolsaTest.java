@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 
-import static com.hemorede.domain.enums.HemoComponente.*;
+import static com.hemorede.compartilhado.dominio.HemoComponente.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("RN-03 - Validade da bolsa")

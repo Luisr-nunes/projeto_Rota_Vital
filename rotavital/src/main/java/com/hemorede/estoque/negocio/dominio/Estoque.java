@@ -1,6 +1,6 @@
 package com.hemorede.estoque.negocio.dominio;
 
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.exception.EstoqueCompativelInsuficienteException;
 import com.hemorede.exception.NenhumaBolsaCompativelException;
 

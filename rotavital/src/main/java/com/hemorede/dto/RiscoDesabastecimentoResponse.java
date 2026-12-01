@@ -1,6 +1,6 @@
 package com.hemorede.dto;
 
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 
 import java.time.LocalDateTime;
 import java.util.List;

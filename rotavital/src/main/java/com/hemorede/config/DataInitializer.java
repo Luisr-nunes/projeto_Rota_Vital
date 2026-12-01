@@ -1,14 +1,14 @@
 package com.hemorede.config;
 
 import com.hemorede.algoritmos.DadosSinteticos;
-import com.hemorede.domain.enums.HemoComponente;
+import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.domain.enums.Prioridade;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.requisicao.domain.enums.StatusRequisicao;
 import com.hemorede.expedicao.domain.enums.StatusRota;
 import com.hemorede.expedicao.domain.enums.StatusVeiculo;
-import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.domain.model.Doador;
 import com.hemorede.estoque.negocio.dominio.Estoque;

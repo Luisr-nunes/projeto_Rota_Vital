@@ -2,13 +2,13 @@ package com.hemorede.service;
 
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.requisicao.domain.enums.StatusRequisicao;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.requisicao.domain.model.Requisicao;
 import com.hemorede.dto.IndicadoresResponse;
 import com.hemorede.dto.RiscoDesabastecimentoResponse;
 import com.hemorede.dto.TaxaDescarteResponse;
-import com.hemorede.domain.enums.HemoComponente;
+import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.dto.PrevisaoDemandaResponse;
 import com.hemorede.exception.DiasPrevisaoInvalidoException;
 import com.hemorede.exception.ModeloProbabilisticoIndisponivelException;

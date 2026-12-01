@@ -1,8 +1,8 @@
 package com.hemorede.service;
 
-import com.hemorede.domain.enums.HemoComponente;
+import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.domain.enums.Sexo;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.domain.model.Doador;
 import com.hemorede.domain.regras.RegraElegibilidadeDoador;
 import com.hemorede.estoque.negocio.aplicacao.RegistrarBolsa;

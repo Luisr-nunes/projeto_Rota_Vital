@@ -1,6 +1,6 @@
 package com.hemorede.controller;
 
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.exception.GlobalExceptionHandler;
 import com.hemorede.indicadores.ModeloProbabilisticoDemanda;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;

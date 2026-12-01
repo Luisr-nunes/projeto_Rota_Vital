@@ -1,6 +1,6 @@
-package com.hemorede.domain.enums;
+package com.hemorede.compartilhado.dominio;
 
-import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
+import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
 
 /**
  * Tipos de hemocomponente, com metadados usados nas regras de validade

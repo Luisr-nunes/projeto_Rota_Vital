@@ -4,8 +4,8 @@ import com.hemorede.estoque.negocio.dominio.FilaFEFO;
 import com.hemorede.estoque.negocio.dominio.IndiceEstoque;
 import com.hemorede.expedicao.domain.algorithm.GrafoRotas;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.exception.EstoqueInsuficienteException;
 import org.junit.jupiter.api.DisplayName;

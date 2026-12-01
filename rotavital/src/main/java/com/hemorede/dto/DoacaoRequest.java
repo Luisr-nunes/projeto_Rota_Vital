@@ -1,7 +1,7 @@
 package com.hemorede.dto;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;

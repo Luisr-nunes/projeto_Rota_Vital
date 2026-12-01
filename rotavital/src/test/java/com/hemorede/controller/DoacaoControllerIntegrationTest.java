@@ -2,8 +2,8 @@ package com.hemorede.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.security.test.context.support.WithMockUser;
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.domain.model.Doador;
 import com.hemorede.dto.DoacaoRequest;
 import com.hemorede.repository.DoadorRepository;

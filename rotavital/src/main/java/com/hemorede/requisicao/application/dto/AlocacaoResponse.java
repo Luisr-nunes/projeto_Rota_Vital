@@ -1,8 +1,8 @@
 package com.hemorede.requisicao.application.dto;
 
-import com.hemorede.domain.enums.HemoComponente;
+import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.requisicao.domain.enums.StatusRequisicao;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 
 import java.time.LocalDate;
 import java.util.List;

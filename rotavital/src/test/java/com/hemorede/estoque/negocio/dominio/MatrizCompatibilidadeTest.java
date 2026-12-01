@@ -1,6 +1,6 @@
 package com.hemorede.estoque.negocio.dominio;
 
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import static com.hemorede.domain.enums.TipoSanguineo.*;
+import static com.hemorede.compartilhado.dominio.TipoSanguineo.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**

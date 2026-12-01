@@ -1,7 +1,7 @@
 package com.hemorede.estatistica;
 
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.requisicao.domain.model.ItemRequisicao;
 import com.hemorede.estatistica.EstatisticaDtos.Descritiva;

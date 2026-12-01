@@ -1,9 +1,9 @@
 package com.hemorede.requisicao.domain.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.hemorede.domain.enums.HemoComponente;
+import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.estoque.dados.BolsaJpaEntity;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;

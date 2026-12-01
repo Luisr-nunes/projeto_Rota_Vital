@@ -1,7 +1,7 @@
 package com.hemorede.estoque.negocio.dominio;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 
 /**
  * Objeto de valor: o que o Estoque recebe quando alguém quer reservar bolsas. Não conhece a

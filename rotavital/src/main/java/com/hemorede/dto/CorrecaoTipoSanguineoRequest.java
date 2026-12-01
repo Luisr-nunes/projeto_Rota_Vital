@@ -1,6 +1,6 @@
 package com.hemorede.dto;
 
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import jakarta.validation.constraints.NotNull;
 
 /** Correção do tipo sanguíneo do doador pelo hemocentro (ex.: o doador marcou errado no cadastro). */

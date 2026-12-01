@@ -3,9 +3,9 @@ package com.hemorede.algoritmos;
 import com.hemorede.estoque.negocio.dominio.FilaFEFO;
 import com.hemorede.estoque.negocio.dominio.IndiceEstoque;
 import com.hemorede.estoque.negocio.dominio.MatrizCompatibilidade;
-import com.hemorede.domain.enums.HemoComponente;
+import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 
 import java.io.IOException;

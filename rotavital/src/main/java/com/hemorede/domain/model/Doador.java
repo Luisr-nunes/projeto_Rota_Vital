@@ -3,7 +3,7 @@ package com.hemorede.domain.model;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hemorede.domain.enums.Sexo;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.dados.BolsaJpaEntity;
 import jakarta.persistence.*;
 

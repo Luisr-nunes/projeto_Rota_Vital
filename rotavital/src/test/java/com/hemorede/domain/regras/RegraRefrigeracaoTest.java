@@ -1,12 +1,12 @@
 package com.hemorede.domain.regras;
 
-import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
+import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static com.hemorede.domain.enums.HemoComponente.*;
+import static com.hemorede.compartilhado.dominio.HemoComponente.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("RN-06 - Cadeia fria no transporte")

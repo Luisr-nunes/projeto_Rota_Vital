@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 
-import static com.hemorede.domain.enums.TipoSanguineo.*;
+import static com.hemorede.compartilhado.dominio.TipoSanguineo.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("RN-02 - FEFO com desempate por tipo idêntico e coleta")

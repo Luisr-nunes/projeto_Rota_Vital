@@ -1,7 +1,7 @@
 package com.hemorede.dto;
 
 import com.hemorede.domain.enums.Sexo;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;

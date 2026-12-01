@@ -1,13 +1,14 @@
 package com.hemorede.algoritmos;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.TipoSanguineo;
-import com.hemorede.domain.model.Bolsa;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
+import com.hemorede.estoque.negocio.dominio.Bolsa;
+import com.hemorede.estoque.negocio.dominio.MatrizCompatibilidade;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 
-import static com.hemorede.domain.enums.TipoSanguineo.*;
+import static com.hemorede.compartilhado.dominio.TipoSanguineo.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**

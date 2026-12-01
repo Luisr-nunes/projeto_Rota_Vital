@@ -1,4 +1,4 @@
-package com.hemorede.domain.enums;
+package com.hemorede.compartilhado.dominio;
 
 import java.util.List;
 import java.util.Map;

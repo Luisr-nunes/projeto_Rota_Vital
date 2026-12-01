@@ -1,4 +1,4 @@
-package com.hemorede.expedicao.domain.enums;
+package com.hemorede.compartilhado.dominio;
 
 public enum TipoRefrigeracao {
     REFRIGERADO_2_6,

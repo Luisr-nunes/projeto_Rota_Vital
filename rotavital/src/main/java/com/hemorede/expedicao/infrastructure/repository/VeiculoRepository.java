@@ -1,7 +1,7 @@
 package com.hemorede.expedicao.infrastructure.repository;
 
 import com.hemorede.expedicao.domain.enums.StatusVeiculo;
-import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
+import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
 import com.hemorede.expedicao.domain.model.Veiculo;
 import org.springframework.data.jpa.repository.JpaRepository;
 

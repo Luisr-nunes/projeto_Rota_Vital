@@ -1,7 +1,7 @@
 package com.hemorede.estoque.negocio.dominio;
 
-import com.hemorede.domain.enums.HemoComponente;
-import com.hemorede.domain.enums.TipoSanguineo;
+import com.hemorede.compartilhado.dominio.HemoComponente;
+import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.exception.DadosBolsaInvalidosException;
 import com.hemorede.exception.EstoqueCompativelInsuficienteException;
 import com.hemorede.exception.NenhumaBolsaCompativelException;
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 
-import static com.hemorede.domain.enums.TipoSanguineo.*;
+import static com.hemorede.compartilhado.dominio.TipoSanguineo.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Invariantes do agregado Estoque (Seção B), testadas em Java puro: sem Spring, sem banco. */

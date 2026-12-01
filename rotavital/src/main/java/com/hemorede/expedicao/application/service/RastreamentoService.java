@@ -94,7 +94,7 @@ public class RastreamentoService {
             throw new TransicaoStatusInvalidaException("Requisição " + requisicaoId + " está "
                     + requisicao.getStatus() + "; só requisição alocada pode sair para entrega");
         }
-        List<com.hemorede.domain.enums.HemoComponente> componentes = requisicao.getItens().stream()
+        List<com.hemorede.compartilhado.dominio.HemoComponente> componentes = requisicao.getItens().stream()
                 .map(ItemRequisicao::getHemoComponente).toList();
         if (!RegraRefrigeracao.despachoUnicoPossivel(componentes)) {
             throw new VeiculoIncompativelException("A requisição " + requisicaoId

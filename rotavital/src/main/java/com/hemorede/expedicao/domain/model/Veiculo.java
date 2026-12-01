@@ -2,7 +2,7 @@ package com.hemorede.expedicao.domain.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.hemorede.expedicao.domain.enums.StatusVeiculo;
-import com.hemorede.expedicao.domain.enums.TipoRefrigeracao;
+import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
 import jakarta.persistence.*;
 
 // proxies lazy do Hibernate serializados em JSON sem os campos internos
