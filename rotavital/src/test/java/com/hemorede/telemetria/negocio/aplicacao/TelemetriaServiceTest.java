@@ -1,4 +1,4 @@
-package com.hemorede.service;
+package com.hemorede.telemetria.negocio.aplicacao;
 
 import com.hemorede.expedicao.negocio.dominio.StatusVeiculo;
 import com.hemorede.compartilhado.dominio.TipoRefrigeracao;

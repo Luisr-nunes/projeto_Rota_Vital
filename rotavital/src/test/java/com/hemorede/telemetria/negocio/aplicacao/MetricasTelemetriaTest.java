@@ -1,4 +1,4 @@
-package com.hemorede.service;
+package com.hemorede.telemetria.negocio.aplicacao;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
