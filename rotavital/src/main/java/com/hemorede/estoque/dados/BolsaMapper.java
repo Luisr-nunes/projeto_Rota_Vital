@@ -1,6 +1,6 @@
 package com.hemorede.estoque.dados;
 
-import com.hemorede.domain.model.Doador;
+import com.hemorede.captacao.negocio.dominio.Doador;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 
 import java.util.function.Function;

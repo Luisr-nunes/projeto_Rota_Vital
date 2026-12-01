@@ -2,7 +2,7 @@ package com.hemorede.estoque.dados;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.hemorede.domain.model.Hospital;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;

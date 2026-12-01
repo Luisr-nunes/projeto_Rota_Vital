@@ -1,6 +1,6 @@
 package com.hemorede.service;
 
-import com.hemorede.dto.MetricasRedeResponse;
+import com.hemorede.indicadores.apresentacao.MetricasRedeResponse;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -13,6 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.hemorede.indicadores.negocio.aplicacao.MetricasRedeService;
+import com.hemorede.telemetria.negocio.aplicacao.MetricasTelemetria;
 /**
  * Agregação de http.server.requests para GET /api/v1/metricas/rede (PI2-173).
  */

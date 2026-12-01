@@ -1,6 +1,6 @@
 package com.hemorede.estoque.dados;
 
-import com.hemorede.domain.model.Hospital;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
 import com.hemorede.estoque.negocio.dominio.Estoque;
 import com.hemorede.estoque.negocio.dominio.EstoqueRepository;
 import jakarta.persistence.EntityManager;

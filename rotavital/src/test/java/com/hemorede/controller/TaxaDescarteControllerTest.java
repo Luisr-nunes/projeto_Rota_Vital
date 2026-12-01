@@ -2,8 +2,8 @@ package com.hemorede.controller;
 
 import com.hemorede.exception.GlobalExceptionHandler;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
-import com.hemorede.service.IndicadoresService;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
+import com.hemorede.indicadores.negocio.aplicacao.IndicadoresService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -13,6 +13,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import com.hemorede.indicadores.apresentacao.IndicadoresController;
 class TaxaDescarteControllerTest {
     private MockMvc mvc;
 

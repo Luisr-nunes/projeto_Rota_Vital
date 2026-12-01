@@ -1,14 +1,14 @@
 package com.hemorede.service;
 
 import com.hemorede.compartilhado.dominio.HemoComponente;
-import com.hemorede.domain.enums.Sexo;
+import com.hemorede.captacao.negocio.dominio.Sexo;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
-import com.hemorede.requisicao.domain.enums.StatusRequisicao;
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
-import com.hemorede.domain.model.Doador;
-import com.hemorede.requisicao.domain.model.ItemRequisicao;
-import com.hemorede.requisicao.domain.model.Requisicao;
+import com.hemorede.captacao.negocio.dominio.Doador;
+import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
 import com.hemorede.exception.DadosBolsaInvalidosException;
 import com.hemorede.exception.DoacaoForaDoIntervaloException;
 import com.hemorede.exception.DoadorInaptoException;
@@ -17,12 +17,12 @@ import com.hemorede.exception.TransicaoStatusInvalidaException;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.estoque.negocio.aplicacao.RegistrarBolsa;
 import com.hemorede.estoque.dados.ReferenciasDeBolsa;
-import com.hemorede.repository.DoadorRepository;
-import com.hemorede.repository.HospitalRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
+import com.hemorede.captacao.dados.DoadorRepository;
+import com.hemorede.requisicao.dados.HospitalRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
 import com.hemorede.estoque.negocio.aplicacao.ReservaEstoque;
 import com.hemorede.estoque.negocio.aplicacao.ReservarBolsas;
-import com.hemorede.requisicao.application.service.RequisicaoService;
+import com.hemorede.requisicao.negocio.aplicacao.RequisicaoService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -37,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import com.hemorede.captacao.negocio.aplicacao.DoacaoService;
 /** Garante que os services aplicam as regras de domínio (com.hemorede.domain.regras). */
 @DisplayName("Regras de domínio aplicadas nos services")
 class RegrasAplicadasNosServicosTest {

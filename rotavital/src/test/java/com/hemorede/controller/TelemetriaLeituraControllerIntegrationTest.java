@@ -1,6 +1,6 @@
 package com.hemorede.controller;
 
-import com.hemorede.service.AgregadorTelemetria;
+import com.hemorede.telemetria.negocio.aplicacao.AgregadorTelemetria;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

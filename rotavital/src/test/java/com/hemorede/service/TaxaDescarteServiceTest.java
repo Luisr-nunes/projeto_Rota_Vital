@@ -6,13 +6,14 @@ import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
 import com.hemorede.exception.DiasPrevisaoInvalidoException;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.hemorede.indicadores.negocio.aplicacao.IndicadoresService;
 class TaxaDescarteServiceTest {
     @Test
     void calculaProporcaoPorTipoEComponenteNaJanelaDeSeteDias() {

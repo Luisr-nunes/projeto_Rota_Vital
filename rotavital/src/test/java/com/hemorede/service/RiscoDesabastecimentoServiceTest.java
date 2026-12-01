@@ -17,6 +17,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.hemorede.indicadores.negocio.aplicacao.IndicadoresService;
 class RiscoDesabastecimentoServiceTest {
 
     private final IndicadoresService service = new IndicadoresService();

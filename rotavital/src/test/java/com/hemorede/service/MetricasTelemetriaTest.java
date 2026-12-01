@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.hemorede.telemetria.negocio.aplicacao.MetricasTelemetria;
 /**
  * Vazão e atraso da telemetria no painel de rede (PI2-198 / N1).
  */

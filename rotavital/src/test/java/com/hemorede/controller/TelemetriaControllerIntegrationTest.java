@@ -1,10 +1,10 @@
 package com.hemorede.controller;
 
-import com.hemorede.expedicao.domain.enums.StatusVeiculo;
+import com.hemorede.expedicao.negocio.dominio.StatusVeiculo;
 import org.springframework.security.test.context.support.WithMockUser;
 import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
-import com.hemorede.expedicao.domain.model.Veiculo;
-import com.hemorede.expedicao.infrastructure.repository.VeiculoRepository;
+import com.hemorede.expedicao.negocio.dominio.Veiculo;
+import com.hemorede.expedicao.dados.VeiculoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

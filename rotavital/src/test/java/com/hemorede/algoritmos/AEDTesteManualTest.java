@@ -2,7 +2,7 @@ package com.hemorede.algoritmos;
 
 import com.hemorede.estoque.negocio.dominio.FilaFEFO;
 import com.hemorede.estoque.negocio.dominio.IndiceEstoque;
-import com.hemorede.expedicao.domain.algorithm.GrafoRotas;
+import com.hemorede.expedicao.negocio.dominio.GrafoRotas;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

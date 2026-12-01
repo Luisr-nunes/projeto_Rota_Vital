@@ -3,7 +3,7 @@ package com.hemorede.estoque.dados;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
-import com.hemorede.domain.model.Doador;
+import com.hemorede.captacao.negocio.dominio.Doador;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import jakarta.persistence.*;
 

@@ -2,7 +2,7 @@ package com.hemorede.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.security.test.context.support.WithMockUser;
-import com.hemorede.domain.model.Hospital;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

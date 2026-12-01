@@ -1,6 +1,6 @@
 package com.hemorede.algoritmos;
 
-import com.hemorede.expedicao.domain.algorithm.GrafoRotas;
+import com.hemorede.expedicao.negocio.dominio.GrafoRotas;
 
 import com.hemorede.compartilhado.dominio.HemoComponente;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;

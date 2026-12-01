@@ -1,19 +1,19 @@
 package com.hemorede.requisicao.application.service;
 
 import com.hemorede.compartilhado.dominio.HemoComponente;
-import com.hemorede.domain.enums.Prioridade;
+import com.hemorede.requisicao.negocio.dominio.Prioridade;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
-import com.hemorede.requisicao.domain.enums.StatusRequisicao;
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
-import com.hemorede.domain.model.Hospital;
-import com.hemorede.requisicao.domain.model.ItemRequisicao;
-import com.hemorede.requisicao.domain.model.Requisicao;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
+import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
 import com.hemorede.exception.EstoqueInsuficienteException;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.estoque.dados.BolsaJpaEntity;
-import com.hemorede.repository.HospitalRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
+import com.hemorede.requisicao.dados.HospitalRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +25,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.hemorede.requisicao.negocio.aplicacao.RequisicaoService;
 /**
  * Testes de integração do fluxo de aprovação de requisição (services +
  * repositories + H2), cobrindo FEFO e compatibilidade ABO/Rh.

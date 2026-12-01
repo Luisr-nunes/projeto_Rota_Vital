@@ -1,19 +1,19 @@
 package com.hemorede.bdd;
 
 import com.hemorede.compartilhado.dominio.HemoComponente;
-import com.hemorede.domain.enums.Prioridade;
+import com.hemorede.requisicao.negocio.dominio.Prioridade;
 import com.hemorede.estoque.negocio.dominio.StatusBolsa;
 import com.hemorede.compartilhado.dominio.TipoSanguineo;
-import com.hemorede.requisicao.domain.enums.StatusRequisicao;
+import com.hemorede.requisicao.negocio.dominio.StatusRequisicao;
 import com.hemorede.estoque.negocio.dominio.Bolsa;
-import com.hemorede.domain.model.Hospital;
-import com.hemorede.requisicao.domain.model.ItemRequisicao;
-import com.hemorede.requisicao.domain.model.Requisicao;
+import com.hemorede.requisicao.negocio.dominio.Hospital;
+import com.hemorede.requisicao.negocio.dominio.ItemRequisicao;
+import com.hemorede.requisicao.negocio.dominio.Requisicao;
 import com.hemorede.estoque.negocio.dominio.BolsaRepository;
 import com.hemorede.estoque.dados.BolsaJpaEntity;
 import com.hemorede.estoque.dados.BolsaJpaRepository;
-import com.hemorede.repository.HospitalRepository;
-import com.hemorede.requisicao.infrastructure.repository.RequisicaoRepository;
+import com.hemorede.requisicao.dados.HospitalRepository;
+import com.hemorede.requisicao.dados.RequisicaoRepository;
 import io.cucumber.java.Before;
 import io.cucumber.java.pt.*;
 import org.springframework.beans.factory.annotation.Autowired;

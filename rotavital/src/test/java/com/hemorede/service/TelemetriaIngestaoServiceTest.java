@@ -1,6 +1,6 @@
 package com.hemorede.service;
 
-import com.hemorede.dto.TelemetriaLeituraDTO;
+import com.hemorede.telemetria.apresentacao.TelemetriaLeituraDTO;
 import com.hemorede.exception.FilaTelemetriaCheiaException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,6 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.hemorede.telemetria.negocio.aplicacao.MetricasTelemetria;
+import com.hemorede.telemetria.negocio.aplicacao.TelemetriaIngestaoService;
 class TelemetriaIngestaoServiceTest {
 
     private final BlockingQueue<TelemetriaLeituraDTO> fila = new LinkedBlockingQueue<>(1);

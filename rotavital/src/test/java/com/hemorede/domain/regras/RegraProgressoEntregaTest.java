@@ -1,6 +1,6 @@
 package com.hemorede.domain.regras;
 
-import com.hemorede.domain.regras.RegraProgressoEntrega.Ponto;
+import com.hemorede.expedicao.negocio.dominio.RegraProgressoEntrega.Ponto;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -8,6 +8,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.hemorede.expedicao.negocio.dominio.RegraProgressoEntrega;
 @DisplayName("RN-10 - Posição estimada da entrega no trajeto")
 class RegraProgressoEntregaTest {
 

@@ -9,6 +9,7 @@ import java.util.List;
 import static com.hemorede.compartilhado.dominio.HemoComponente.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.hemorede.expedicao.negocio.dominio.RegraRefrigeracao;
 @DisplayName("RN-06 - Cadeia fria no transporte")
 class RegraRefrigeracaoTest {
 

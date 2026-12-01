@@ -1,10 +1,10 @@
 package com.hemorede.service;
 
-import com.hemorede.expedicao.domain.enums.StatusVeiculo;
+import com.hemorede.expedicao.negocio.dominio.StatusVeiculo;
 import com.hemorede.compartilhado.dominio.TipoRefrigeracao;
-import com.hemorede.expedicao.domain.model.Veiculo;
-import com.hemorede.dto.LeituraTemperaturaResponse;
-import com.hemorede.expedicao.infrastructure.repository.VeiculoRepository;
+import com.hemorede.expedicao.negocio.dominio.Veiculo;
+import com.hemorede.telemetria.apresentacao.LeituraTemperaturaResponse;
+import com.hemorede.expedicao.dados.VeiculoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.hemorede.telemetria.negocio.aplicacao.TelemetriaService;
 /**
  * Regra de alerta da telemetria (doc/telemetria.md, seção 2) — PI2-121.
  */

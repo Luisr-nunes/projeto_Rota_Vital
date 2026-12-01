@@ -1,6 +1,6 @@
 package com.hemorede.seguranca;
 
-import com.hemorede.domain.model.Usuario;
+import com.hemorede.identidade.negocio.dominio.Usuario;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
