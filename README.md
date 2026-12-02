@@ -743,16 +743,22 @@ Histórias completas com cenários BDD em [`doc/historias_de_usuario.md`](doc/hi
 
 ### Entrega U2
 
-**Fechamento integrado da Unidade 2 — Sprint W14e15 (02/11 a 13/11/2026)**
+**Fechamento integrado da Unidade 2 — Sprints W10e11 a W16e18 (05/10 a 04/12/2026)**
+
+Versão final: tag [`v2.0`](https://github.com/Luisr-nunes/projeto_Rota_Vital/releases/tag/v2.0) na `main`, publicada em [rota-vital-jnmx.onrender.com](https://rota-vital-jnmx.onrender.com) ([status](https://rota-vital-jnmx.onrender.com/actuator/health)), com CI e teste de fumaça em produção verdes ([print](doc/evidencias/parte3/00-actions-resumo.png)).
+
+**Screencast final da U2:** [Assistir no YouTube](https://www.youtube.com/watch?v=LQljTnBC3_Q)
 
 #### Evidências por disciplina
 
 | Disciplina | Evidência |
 |------------|-----------|
-| **AED** | [Relatório U2](doc/aed-u2-relatorio.md) com Big-O da matriz ABO/Rh, do matching, da fila FEFO e do Dijkstra e medição empírica com 1k, 10k e 100k bolsas ([gráfico](doc/graficos/aed-u2/benchmark_aed.png), [dados](doc/evidencias/aed-u2/)) (PI2-193); [cenários de compatibilidade e incompatibilidade em Gherkin](rotavital/src/test/resources/features/compatibilidade_sanguinea.feature) e [roteiro da demo de alocação compatível](doc/apresentacao/roteiro-demo-compatibilidade.md) (PI2-194) |
-| **SO** | [Arquitetura em três cenários (baixo, moderado e alto) com diagramas, portas e orçamento](doc/so-u2-arquitetura-cenarios.md) (PI2-190), [agregador sincronizado e teste de condição de corrida](doc/so-u2-sincronizacao.md) e [pipeline com deploy contínuo](doc/pipeline-deploy.md) |
+| **POO** | Entregas [03](#entrega-03) (HU01 e HU03) e [04](#entrega-04) (HU02, HU06 e HU08) com screencasts; [screencast final do sistema em produção](https://www.youtube.com/watch?v=LQljTnBC3_Q) (PI2-206); [histórias de usuário](doc/historias_de_usuario.md) e [testes BDD](doc/testes-bdd.md); bugs do GitHub fechados antes da `v2.0` (PI2-207) |
+| **AED** | [Relatório U2](doc/aed-u2-relatorio.md) com Big-O da matriz ABO/Rh, do matching, da fila FEFO e do Dijkstra e medição empírica com 1k, 10k e 100k bolsas ([gráfico](doc/graficos/aed-u2/benchmark_aed.png), [dados](doc/evidencias/aed-u2/)) (PI2-193); [cenários de compatibilidade e incompatibilidade em Gherkin](rotavital/src/test/resources/features/compatibilidade_sanguinea.feature) e [roteiro da demo de alocação compatível](doc/apresentacao/roteiro-demo-compatibilidade.md) (PI2-194); **AV2 do P.I.** em [`aed/u2/`](aed/u2/README.md): [versão em C](aed/u2/c) (PI2-247), versão equivalente em Java (PI2-248), [tradução comentada C ↔ Java](doc/aed-y3-traducao-c-java.md) (PI2-249) e [Big-O com medição](doc/aed-y4-complexidade.md) (PI2-250) |
+| **SO** | [Arquitetura em três cenários (baixo, moderado e alto) com diagramas, portas e orçamento](doc/so-u2-arquitetura-cenarios.md) (PI2-190), [agregador sincronizado e teste de condição de corrida](doc/so-u2-sincronizacao.md), teste de carga concorrente nos 3 cenários (PI2-192) e [pipeline com deploy contínuo](doc/pipeline-deploy.md); **Trabalho U2** de Infraestrutura de Software: [Parte 2 — planejamento DDD](docs/arquitetura/) (seções A a E, ADRs e [PDF](docs/arquitetura/InfraSoftware_U2_Parte2_Entrega-final.pdf)) e [Parte 3 — Rota Vital refatorado com DDD e publicado](#arquitetura--ddd-em-código-trabalho-u2--parte-3) ([evidências](#evidências-da-parte-3)) |
 | **RSD** | [Benchmarking final nos três cenários contra o Render, com latência, vazão, perda e jitter interpretados](doc/rsd-benchmarking.md) (PI2-199) e [painel de rede integrado à telemetria real](rotavital/src/main/resources/static/gestor/rede.html): leituras/s, atraso e leituras perdidas em `GET /api/v1/metricas/rede` (PI2-198, [print](doc/evidencias/painel-rede-telemetria.png)); [plano de implantação e migração](doc/rsd-plano-implantacao.md) do Render Free + Supabase Free para o cenário moderado, com portas, protocolos, riscos e rollback (PI2-200) |
-| **EST** | [Relatório final de achados](doc/est-u2-relatorio.md) com probabilidade de desabastecimento, taxa de descarte, previsão simples e estoque-alvo por tipo, calculados sobre a base de produção (PI2-196); [método probabilístico](doc/est-u2-probabilidade.md) |
+| **EST** | [Relatório final de achados](doc/est-u2-relatorio.md) com probabilidade de desabastecimento, taxa de descarte, previsão simples e estoque-alvo por tipo, calculados sobre a base de produção (PI2-196); [método probabilístico](doc/est-u2-probabilidade.md); painel consolidado com os dados finais de produção (PI2-211) |
+| **Gestão** | [Jira do projeto](https://csprj-adsr-3p-e5.atlassian.net/jira/software/projects/PI2/boards/2); [dossiê de evidências de gestão](doc/evidencias-gestao.md) com velocity e burndown de todas as sprints (PI2-220); [retrospectiva final e avaliação de colaboração](doc/retrospectiva-final.md) (PI2-219); resumos das sprints [W12e13](doc/resumo-sprint-W12e13.md), [W14e15](doc/resumo-sprint-W14e15.md) e [W16e18](doc/resumo-sprint-W16e18.md) |
 
 ---
 

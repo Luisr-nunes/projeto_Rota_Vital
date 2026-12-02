@@ -140,7 +140,8 @@ The full decision table and the AI usage log are in the Portuguese README.
 | 02 | 2026-09-21 | HU04 (compatible FEFO allocation) and HU05 (lowest-cost route), [system](https://youtu.be/GGAWzfbqRF8) and [code](https://youtu.be/SCN13gswS3U) screencasts |
 | U1 | 2026-10-02 | Integrated Unit 1 wrap-up with evidence per course (C data structures in [`aed/u1/c`](aed/u1/c), statistics reports, concurrency report, [network topology](doc/topologia.md), [API contracts](doc/contratos-api.md), [telemetry](doc/telemetria.md)) |
 | 03 | 2026-10-19 | HU01 (donation and unit registration) and HU03 (hospital request), [system](https://www.youtube.com/watch?v=YsbCOH_n_zY) and [code](https://www.youtube.com/watch?v=5QhViFcMsw4) screencasts |
-| 04 | 2026-11-09 | Remaining stories (in progress) |
+| 04 | 2026-11-09 | HU02 (inventory query), HU06 (delivery confirmation) and HU08 (compatible allocation + FEFO + route), [system](https://www.youtube.com/watch?v=aqQ9OXByu1w) and [code](https://youtu.be/elh8MVJKxs4) screencasts |
+| U2 | 2026-12-04 | Version [`v2.0`](https://github.com/Luisr-nunes/projeto_Rota_Vital/releases/tag/v2.0) live on Render ([final screencast](https://www.youtube.com/watch?v=LQljTnBC3_Q)); evidence per course: algorithms ([U2 report](doc/aed-u2-relatorio.md), [AV2 in C and Java](aed/u2/README.md), [C ↔ Java translation](doc/aed-y3-traducao-c-java.md), [complexity](doc/aed-y4-complexidade.md)), operating systems ([three-scenario architecture](doc/so-u2-arquitetura-cenarios.md), [synchronization](doc/so-u2-sincronizacao.md), [DDD plan](docs/arquitetura/)), networks ([benchmarking](doc/rsd-benchmarking.md), [deployment plan](doc/rsd-plano-implantacao.md)), statistics ([final report](doc/est-u2-relatorio.md)) and project management ([management evidence](doc/evidencias-gestao.md), [final retrospective](doc/retrospectiva-final.md)) |
 
 ## Team
 
