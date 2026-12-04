@@ -155,4 +155,90 @@ class EstruturasAV2Test {
         assertEquals(0, rota.ordem().length);
         assertEquals(0.0, rota.custo());
     }
+
+    // ---------- Atendimento integrado: hash + matriz ABO/Rh + FEFO + vizinho mais próximo ----------
+
+    /** Menores distâncias do grafo da aplicação (N0 hemocentro, N1..N5 hospitais), pelo Dijkstra. */
+    private static final double[][] DIST_GRAFO = {
+            {0, 18, 15, 20, 17, 10},
+            {18, 0, 28, 25, 22, 20},
+            {15, 28, 0, 22, 12, 8},
+            {20, 25, 22, 0, 33, 14},
+            {17, 22, 12, 33, 0, 19},
+            {10, 20, 8, 14, 19, 0},
+    };
+
+    @Test
+    void atendimento_matrizVemDoGrafoDaAplicacao() {
+        String[] nos = {DadosSinteticos.N0_HEMOCENTRO, DadosSinteticos.N1_HOSPITAL_NORTE,
+                DadosSinteticos.N2_HOSPITAL_SUL, DadosSinteticos.N3_HOSPITAL_LESTE,
+                DadosSinteticos.N4_HOSPITAL_OESTE, DadosSinteticos.N5_HOSPITAL_CENTRAL_II};
+
+        double[][] dist = AtendimentoPedidos.matrizDistancias(DadosSinteticos.criarGrafoRotaVital(), nos);
+
+        for (int i = 0; i < nos.length; i++) {
+            assertArrayEquals(DIST_GRAFO[i], dist[i], "linha " + i);
+        }
+    }
+
+    @Test
+    void atendimento_alocaCompativelPorValidadeERoteiaSoOsAtendidos() {
+        TabelaHashEstoque estoque = new TabelaHashEstoque();
+        estoque.adicionar(bolsa(1, A_POS, 10, 1));
+        estoque.adicionar(bolsa(2, O_NEG, 2, 1));
+        estoque.adicionar(bolsa(3, B_POS, 4, 1));
+        AtendimentoPedidos.Pedido[] pedidos = {
+                new AtendimentoPedidos.Pedido(A_POS, 1),
+                new AtendimentoPedidos.Pedido(O_NEG, 3),
+                new AtendimentoPedidos.Pedido(AB_POS, 2),
+        };
+
+        AtendimentoPedidos.Resultado r = AtendimentoPedidos.atender(
+                estoque, new MatrizCompatibilidade(), HOJE, DIST_GRAFO, 0, pedidos);
+
+        assertEquals(2L, r.bolsas()[0].getId());   // A+ leva a O- que vence em 2 dias
+        assertNull(r.bolsas()[1]);                 // O- só recebe O-, que já saiu
+        assertEquals(3L, r.bolsas()[2].getId());   // AB+ leva a B+ (4 dias) antes da A+ (10 dias)
+        assertArrayEquals(new int[]{2, 1}, r.rota().ordem());  // Leste fica fora: pedido sem bolsa
+        assertEquals(43.0, r.rota().custo());      // N0->N2 15 + N2->N1 28 (via N5)
+        assertEquals(1, estoque.buscar(A_POS).tamanho());
+    }
+
+    @Test
+    void atendimento_doisPedidosNoMesmoHospitalUmaParada() {
+        TabelaHashEstoque estoque = new TabelaHashEstoque();
+        estoque.adicionar(bolsa(1, O_NEG, 3, 1));
+        estoque.adicionar(bolsa(2, A_POS, 5, 1));
+        AtendimentoPedidos.Pedido[] pedidos = {
+                new AtendimentoPedidos.Pedido(O_NEG, 4),
+                new AtendimentoPedidos.Pedido(A_POS, 4),
+        };
+
+        AtendimentoPedidos.Resultado r = AtendimentoPedidos.atender(
+                estoque, new MatrizCompatibilidade(), HOJE, DIST_GRAFO, 0, pedidos);
+
+        assertEquals(1L, r.bolsas()[0].getId());
+        assertEquals(2L, r.bolsas()[1].getId());
+        assertArrayEquals(new int[]{4}, r.rota().ordem());
+        assertEquals(17.0, r.rota().custo());
+    }
+
+    @Test
+    void atendimento_semCompativelNaoSaiRota() {
+        TabelaHashEstoque estoque = new TabelaHashEstoque();
+        estoque.adicionar(bolsa(1, AB_POS, 10, 1));
+        AtendimentoPedidos.Pedido[] pedidos = {
+                new AtendimentoPedidos.Pedido(O_NEG, 1),
+                new AtendimentoPedidos.Pedido(A_NEG, 2),
+        };
+
+        AtendimentoPedidos.Resultado r = AtendimentoPedidos.atender(
+                estoque, new MatrizCompatibilidade(), HOJE, DIST_GRAFO, 0, pedidos);
+
+        assertNull(r.bolsas()[0]);
+        assertNull(r.bolsas()[1]);
+        assertEquals(0, r.rota().ordem().length);
+        assertEquals(0.0, r.rota().custo());
+        assertEquals(1, estoque.buscar(AB_POS).tamanho());   // AB+ não serve O- nem A-
+    }
 }
