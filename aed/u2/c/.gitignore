@@ -2,3 +2,5 @@ main
 main_asan
 *.exe
 *.o
+teste_av2
+teste_av2_asan

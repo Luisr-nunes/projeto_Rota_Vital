@@ -2,13 +2,15 @@
  * teste_av2.c — casos de teste da AV2 de AED em C (Y1).
  *
  * Repete um a um os casos de EstruturasAV2Test.java (Y2), com os mesmos dados de entrada e as
- * mesmas saidas esperadas: FEFO por insercao ordenada, indice por hash e vizinho mais proximo.
+ * mesmas saidas esperadas: FEFO por insercao ordenada, indice por hash, vizinho mais proximo e o
+ * atendimento integrado que junta os quatro algoritmos.
  * Datas sao numeros de dia relativos a HOJE = 0.
  * Saida 0 = tudo passou; diferente de 0 = alguma verificacao falhou.
  */
 #include <math.h>
 #include <stdio.h>
 
+#include "atendimento.h"
 #include "lista_fefo.h"
 #include "matriz_compatibilidade.h"
 #include "tabela_hash.h"
@@ -206,6 +208,81 @@ static void vizinho_sem_destinos_custo_zero(void) {
     CHECK(custo == 0.0, "custo esperado 0.0, obtido %.2f", custo);
 }
 
+/* ---------- Atendimento integrado: hash + matriz ABO/Rh + FEFO + vizinho mais proximo ---------- */
+
+/* Menores distancias do grafo da aplicacao (N0 hemocentro, N1..N5 hospitais). No Java o teste
+ * atendimento_matrizVemDoGrafoDaAplicacao confere que o Dijkstra do GrafoRotas gera esta matriz. */
+static const double DIST_GRAFO[6 * 6] = {
+     0, 18, 15, 20, 17, 10,
+    18,  0, 28, 25, 22, 20,
+    15, 28,  0, 22, 12,  8,
+    20, 25, 22,  0, 33, 14,
+    17, 22, 12, 33,  0, 19,
+    10, 20,  8, 14, 19,  0,
+};
+
+static void atendimento_aloca_compativel_por_validade_e_roteia_so_os_atendidos(const MatrizCompatibilidade *m) {
+    printf("[12] Atendimento: aloca compativel por validade e roteia so os atendidos\n");
+    TabelaHashEstoque t;
+    tabela_inicializar(&t);
+    tabela_adicionar(&t, bolsa(1, A_POS, 10, 1));
+    tabela_adicionar(&t, bolsa(2, O_NEG, 2, 1));
+    tabela_adicionar(&t, bolsa(3, B_POS, 4, 1));
+    const Pedido pedidos[] = { { A_POS, 1 }, { O_NEG, 3 }, { AB_POS, 2 } };
+    Bolsa bolsas[3];
+    int atendido[3], ordem[3], paradas = -1;
+
+    double custo = atendimento_atender(&t, m, HOJE, DIST_GRAFO, 6, 0, pedidos, 3,
+                                       bolsas, atendido, ordem, &paradas);
+
+    CHECK(atendido[0] && bolsas[0].id == 2, "A+ deveria levar a O- (2), que vence em 2 dias");
+    CHECK(!atendido[1], "O- so recebe O-, que ja saiu");
+    CHECK(atendido[2] && bolsas[2].id == 3, "AB+ deveria levar a B+ (3) antes da A+");
+    CHECK(paradas == 2 && ordem[0] == 2 && ordem[1] == 1,
+          "rota esperada {2, 1}, obtida %d paradas {%d, %d}", paradas, ordem[0], ordem[1]);
+    CHECK(fabs(custo - 43.0) < 1e-9, "custo esperado 43.0, obtido %.2f", custo);
+    CHECK(lista_tamanho(tabela_buscar(&t, A_POS)) == 1, "a A+ deveria continuar no indice");
+    tabela_liberar(&t);
+}
+
+static void atendimento_dois_pedidos_no_mesmo_hospital_uma_parada(const MatrizCompatibilidade *m) {
+    printf("[13] Atendimento: dois pedidos no mesmo hospital, uma parada\n");
+    TabelaHashEstoque t;
+    tabela_inicializar(&t);
+    tabela_adicionar(&t, bolsa(1, O_NEG, 3, 1));
+    tabela_adicionar(&t, bolsa(2, A_POS, 5, 1));
+    const Pedido pedidos[] = { { O_NEG, 4 }, { A_POS, 4 } };
+    Bolsa bolsas[2];
+    int atendido[2], ordem[2], paradas = -1;
+
+    double custo = atendimento_atender(&t, m, HOJE, DIST_GRAFO, 6, 0, pedidos, 2,
+                                       bolsas, atendido, ordem, &paradas);
+
+    CHECK(atendido[0] && bolsas[0].id == 1, "O- deveria levar a bolsa 1");
+    CHECK(atendido[1] && bolsas[1].id == 2, "A+ deveria levar a bolsa 2");
+    CHECK(paradas == 1 && ordem[0] == 4, "rota esperada {4}, obtida %d paradas", paradas);
+    CHECK(fabs(custo - 17.0) < 1e-9, "custo esperado 17.0, obtido %.2f", custo);
+    tabela_liberar(&t);
+}
+
+static void atendimento_sem_compativel_nao_sai_rota(const MatrizCompatibilidade *m) {
+    printf("[14] Atendimento: sem compativel nao sai rota\n");
+    TabelaHashEstoque t;
+    tabela_inicializar(&t);
+    tabela_adicionar(&t, bolsa(1, AB_POS, 10, 1));
+    const Pedido pedidos[] = { { O_NEG, 1 }, { A_NEG, 2 } };
+    Bolsa bolsas[2];
+    int atendido[2], ordem[2], paradas = -1;
+
+    double custo = atendimento_atender(&t, m, HOJE, DIST_GRAFO, 6, 0, pedidos, 2,
+                                       bolsas, atendido, ordem, &paradas);
+
+    CHECK(!atendido[0] && !atendido[1], "nenhum pedido deveria ser atendido");
+    CHECK(paradas == 0 && custo == 0.0, "rota vazia, custo 0; obtido %d paradas, %.2f", paradas, custo);
+    CHECK(lista_tamanho(tabela_buscar(&t, AB_POS)) == 1, "AB+ nao serve O- nem A-");
+    tabela_liberar(&t);
+}
+
 int main(void) {
     MatrizCompatibilidade m;
     matriz_inicializar(&m);
@@ -221,6 +298,9 @@ int main(void) {
     vizinho_vai_sempre_ao_destino_mais_perto();
     vizinho_empate_fica_com_o_destino_que_vem_antes();
     vizinho_sem_destinos_custo_zero();
+    atendimento_aloca_compativel_por_validade_e_roteia_so_os_atendidos(&m);
+    atendimento_dois_pedidos_no_mesmo_hospital_uma_parada(&m);
+    atendimento_sem_compativel_nao_sai_rota(&m);
 
     printf("\n%d verificacoes, %d falhas\n", verificacoes, falhas);
     if (falhas == 0) {
