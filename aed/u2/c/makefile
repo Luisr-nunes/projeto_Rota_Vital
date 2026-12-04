@@ -1,6 +1,6 @@
 # AED — Rota Vital
 #   U2:  matriz de compatibilidade ABO/Rh 8x8 (main.c)
-#   AV2: FEFO por insercao ordenada, indice por hash e vizinho mais proximo (teste_av2.c)
+#   AV2: FEFO por insercao ordenada, indice por hash, vizinho mais proximo e atendimento integrado (teste_av2.c)
 #
 #   make              compila os dois executaveis de teste (main e teste_av2)
 #   make test         compila com AddressSanitizer/UBSan e roda U2 e AV2 (sai com codigo != 0 se algo falhar)
@@ -18,8 +18,8 @@ LDLIBS  = -lm
 LIB = matriz_compatibilidade.c
 HDR = matriz_compatibilidade.h
 
-LIB_AV2 = $(LIB) lista_fefo.c tabela_hash.c vizinho_mais_proximo.c
-HDR_AV2 = $(HDR) bolsa.h lista_fefo.h tabela_hash.h vizinho_mais_proximo.h
+LIB_AV2 = $(LIB) lista_fefo.c tabela_hash.c vizinho_mais_proximo.c atendimento.c
+HDR_AV2 = $(HDR) bolsa.h lista_fefo.h tabela_hash.h vizinho_mais_proximo.h atendimento.h
 
 all: main teste_av2
 
