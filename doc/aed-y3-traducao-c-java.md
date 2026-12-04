@@ -439,13 +439,52 @@ public static Rota calcular(double[][] dist, int origem, int[] destinos)
 - **O laço guloso é idêntico**, inclusive o `<` estrito, que deixa o empate com o destino que aparece antes. Para
   "sem aresta", o Java usa `Double.POSITIVE_INFINITY` e o C usa `INFINITY` de `<math.h>` (daí o `-lm` no `makefile`).
 
-### 7.5 Testes da AV2
+### 7.5 `AtendimentoPedidos`: o fluxo que junta os quatro algoritmos
 
-Os 11 casos do `teste_av2.c` repetem os cenários dos 11 do `EstruturasAV2Test`:
+```c
+typedef struct { TipoSanguineo receptor; int destino; } Pedido;
+double atendimento_atender(TabelaHashEstoque *t, const MatrizCompatibilidade *m, int hoje,
+                           const double *dist, int n, int origem, const Pedido *pedidos, int p,
+                           Bolsa *bolsas, int *atendido, int *ordem, int *paradas);
+```
+```java
+public record Pedido(TipoSanguineo receptor, int destino) {}
+public record Resultado(Bolsa[] bolsas, VizinhoMaisProximo.Rota rota) {}
+public static Resultado atender(TabelaHashEstoque estoque, MatrizCompatibilidade matriz, LocalDate hoje,
+                                double[][] dist, int origem, Pedido[] pedidos)
+```
+
+O laço é o mesmo nas duas versões: para cada pedido, `alocar` no hash (que usa o `matching` da matriz e a
+frente da lista FEFO); se saiu bolsa e o hospital ainda não está marcado, ele entra como parada; no fim, o
+vizinho mais próximo ordena as paradas.
+
+- **Quatro saídas.** O Java devolve um `record Resultado` com o vetor de bolsas (posição `null` = pedido não
+  atendido) e a `Rota`. O C não tem `null` para uma `struct` por valor, então usa um vetor paralelo
+  `int *atendido` (1 ou 0) ao lado de `Bolsa *bolsas`, e escreve a rota em `int *ordem` com o tamanho em
+  `int *paradas`. Todos os vetores são de **quem chama**, como em 7.4; o retorno fica só com o custo.
+- **Vetores auxiliares.** `new boolean[dist.length]` e `new int[pedidos.length]` viram `calloc(n, ...)` e
+  `malloc(p, ...)`. O C pede essa memória **antes** do primeiro `tabela_alocar`: se faltar, devolve `-1` sem ter
+  tirado nenhuma bolsa do estoque. No Java a falta de memória é um `OutOfMemoryError`, que não precisa de
+  tratamento manual.
+- **Recorte do vetor.** O Java copia as `d` paradas para um vetor do tamanho certo com `System.arraycopy`,
+  porque o `calcular` usa `destinos.length`. O C não precisa: passa o mesmo vetor com `k = d`.
+- **De onde vem a matriz.** No Java, `AtendimentoPedidos.matrizDistancias` roda o Dijkstra do `GrafoRotas` da
+  aplicação para cada par de nós, então a rota segue as ruas do grafo do `GrafoRotasConfig`. O C recebe a mesma
+  matriz já pronta (`DIST_GRAFO` no `teste_av2.c`); o teste Java `atendimento_matrizVemDoGrafoDaAplicacao` garante
+  que as duas são iguais.
+
+### 7.6 Testes da AV2
+
+Os 14 casos do `teste_av2.c` repetem os cenários dos 14 equivalentes do `EstruturasAV2Test`:
 - 4 de FEFO: ordem por validade, desempate por coleta e id, descarte das vencidas e bolsa sem validade;
 - 1 de colisão no hash;
 - 3 de alocação: a que vence primeiro, empate que preserva o tipo universal, e bolsa vencida ou incompatível ignorada;
-- 3 do vizinho mais próximo: o destino mais perto, empate e lista sem destinos.
+- 3 do vizinho mais próximo: o destino mais perto, empate e lista sem destinos;
+- 3 do atendimento integrado: compatível por validade com rota só dos atendidos, dois pedidos no mesmo hospital
+  (uma parada) e pedidos sem compatível (rota vazia).
+
+O Java tem um 15º caso, sem par em C: confere que a matriz de distâncias gerada pelo Dijkstra do grafo da
+aplicação é a `DIST_GRAFO` usada nos dois lados.
 
 O C também roda com AddressSanitizer/UBSan e no Valgrind, que pegam erros de memória que **não existem** em Java:
 vazamento, *use-after-free* e leitura fora do vetor.
@@ -459,5 +498,5 @@ descreve o código deles corretamente.
 
 | Revisor | Parte | Situação |
 | :--- | :--- | :--- |
-| João Pedro (Y1, C) | seções 2, 3, 4 e 7 | ⏳ pendente (comentário no PR) |
-| Micaella (Y2, Java) | seções 2, 5, 6 e 7 | ⏳ pendente (comentário no PR) |
+| João Pedro (Y1, C) | seções 2, 3, 4 e 7 | Pendente (comentário no PR) |
+| Micaella (Y2, Java) | seções 2, 5, 6 e 7 | Pendente (comentário no PR) |

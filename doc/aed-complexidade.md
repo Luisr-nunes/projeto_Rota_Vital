@@ -1,4 +1,4 @@
-# 📊 Análise de Complexidade Assintótica — Algoritmos e Estruturas de Dados (AED)
+# Análise de Complexidade Assintótica — Algoritmos e Estruturas de Dados (AED)
 
 **Projeto:** Rota Vital — Sistema de Roteirização e Gestão Logística de Hemocomponentes  
 **Módulo:** Algoritmos de Distribuição e Roteirização  
